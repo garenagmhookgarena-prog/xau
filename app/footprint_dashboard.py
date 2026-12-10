@@ -5572,11 +5572,6 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     sig_dir, sig_type = "BUY", "PAT2"
                 elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 5.0 and c[i] <= o[i - 1]:
                     sig_dir, sig_type = "SELL", "PAT2"
-                # PAT1 (1-bar: Pin Bar red OR green, long rejection wick >= 50% range)
-                elif body_pct <= 0.45 and (lw / rng[i]) >= 0.50 and rng[i] >= 0.45 * atr:
-                    sig_dir, sig_type = "BUY", "PAT1"
-                elif body_pct <= 0.45 and (uw / rng[i]) >= 0.50 and rng[i] >= 0.45 * atr:
-                    sig_dir, sig_type = "SELL", "PAT1"
                 if not sig_dir:
                     continue
 

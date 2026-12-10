@@ -57,3 +57,4 @@
 - **2026-12-10 21:12 (+07:00):** แก้บั๊ก `NameError: name 'time' is not defined` ใน `_compute_active_tf_sig` (เพิ่ม `import time`) และย้อนกลับการกรอง Zones/OB ใน `app\footprint_dashboard.py` ให้แสดงเหมือนเดิมตามคำสั่งผู้ใช้
 - **2026-12-10 21:18 (+07:00):** เปลี่ยนเงื่อนไข `H4 SIG` / `D1 SIG` ใน `app\footprint_dashboard.py` เป็นสูตร **`PAT1 / PAT2 / PAT3`** + สถานะแท่งนับ **`⏳ POTENTIAL` / `✅ CONFIRMED`** ตาม `02_RULE_DATABASE.md` (ใช้เฉพาะแท่งปิดแล้วเท่านั้น)
 - **2026-12-10 21:20 (+07:00):** อัปเดตตัวตรวจ H4/D1 SIG ใน `app\footprint_dashboard.py` ให้ตรงตามแผนภาพต้นฉบับครบทั้ง **5 รูปแบบ** (`PAT1`, `PAT2`, `PAT3-1`, `PAT3-2`, `PAT3-3`) + แท่งนับถัดไป (`POTENTIAL` / `CONFIRMED`)
+- **2026-12-10 21:24 (+07:00):** ตัด `PAT1` ออกจากตัวตรวจ H4/D1 SIG ใน `app\footprint_dashboard.py` ตามผล Backtest (เหลือเฉพาะ `PAT2`, `PAT3-1`, `PAT3-2`, `PAT3-3` ที่ดันแนวโน้มจริง ~57–61%)
