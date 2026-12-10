@@ -48,3 +48,10 @@ build/
 *.bak
 *.bak_*
 _backup/
+
+# --- runtime artifacts (เพิ่ม 2026-12-10: รอบแรกตกหล่น ทำให้ log/output หลุดเข้า repo) ---
+**/*.log
+**/logs/
+app/outputs/
+*.ex5
+*.tmp

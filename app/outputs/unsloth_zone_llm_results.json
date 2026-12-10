@@ -1,9 +1,0 @@
-{
-  "train_samples": 5816,
-  "test_samples": 1485,
-  "train_loss": 0.155,
-  "peak_vram_gb": 4.584,
-  "oos_eval_30_acc_pct": 100.0,
-  "ollama_model": "xauusd-zone-llm:latest",
-  "ollama_create_rc": 1
-}

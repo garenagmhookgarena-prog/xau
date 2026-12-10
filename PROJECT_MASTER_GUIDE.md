@@ -1,9 +1,12 @@
-# XAUUSD AI Suite — Master Guide & AI Handover Blueprint (Updated 2026-12-08)
+# XAUUSD AI Suite — Master Guide & AI Handover Blueprint (Updated 2026-12-10)
+
+> **Changelog / สถานะล่าสุด:** ดู [`PROJECT_STATUS.md`](./PROJECT_STATUS.md) — ไฟล์นั้นอัปเดตถี่กว่าไฟล์นี้
+> **ถ้า 2 ไฟล์ขัดกัน:** ให้ยึด `PROJECT_STATUS.md` + ผลรันจริงในเครื่อง ไม่ใช่ไฟล์นี้
 
 > **Primary Project Root**: `F:\XAUUSD_AI_Suite\`  
 > **Historical OHLCV Dataset**: `C:\ข้อมูลแท่ง\` (`XAUUSD_M5.csv` 1,402,971 bars, `XAUUSD_M15.csv`, `H1`, `H4`, `D1`, `M1`)  
 > **Live App URL**: `http://127.0.0.1:8765` (`standalone_app.py --port 8765 --interval 60 --llm-model xauusd-zone-llm`)  
-> **Unit Test Baseline**: `54/54` tests passing (`F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`)
+> **Unit Test Baseline**: `62/62` tests passing — 15 ไฟล์ (`F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`)
 
 ไฟล์นี้คือ **คัมภีร์กลางสำหรับส่งมอบงานให้ AI ตัวถัดไป** (Claude Code, Cursor, Codex, DeepSeek, Windsurf, หรือ Antigravity เซสชันใหม่) อ่านไฟล์นี้จบสามารถทำงานต่อได้ทันทีโดยไม่ทำระบบเดิมพังและไม่หลงไปวิจัยซ้ำสิ่งที่พิสูจน์แล้วว่าไม่เวิร์ก
 
@@ -14,10 +17,10 @@
 | โฟลเดอร์ / ไฟล์ | หน้าที่ |
 |---|---|
 | `F:\XAUUSD_AI_Suite\app\` | โค้ดแอปพลิเคชันหลัก (`standalone_app.py`, `footprint_dashboard.py`, `analyzer.py`, `data_loader.py`) |
-| `F:\XAUUSD_AI_Suite\app\engines\` | Engine คำนวณทั้งหมด (`wyckoff_signals.py`, `neural_scorer.py`, `zone_scoring.py`, `ict_master_overlays.py`, `ict_smc.py`, `intermarket_dxy.py`, `oi_analyzer.py`, `footprint.py`, `mt5_trader.py`, `llm_analyst.py` ฯลฯ) |
-| `F:\XAUUSD_AI_Suite\app\models\` | โมเดลที่เทรนแล้ว: `zone_ts_nn_csv_m5.pt`, `zone_ts_nn_csv_m15.pt` (`ZoneTimeSeriesNet`), `hgb_bounce_2atr_m5/m15.joblib`, `adaptive_zone_weights.json`, `xauusd-zone-llm-q8_0.gguf` |
+| `F:\XAUUSD_AI_Suite\app\engines\` | Engine คำนวณทั้งหมด (`wyckoff_signals.py`, `neural_scorer.py`, `zone_scoring.py`, `ict_master_overlays.py`, `ict_smc.py`, `intermarket_dxy.py`, `oi_analyzer.py`, `footprint.py`, `mt5_trader.py`, `llm_analyst.py`, `market_structure.py` ฯลฯ) |
+| `F:\XAUUSD_AI_Suite\app\models\` | โมเดลที่เทรนแล้ว: `zone_ts_nn_csv_m5.pt`, `zone_ts_nn_csv_m15.pt`, `zone_ts_nn_csv_m30.pt` (`ZoneTimeSeriesNet`), `hgb_bounce_2atr_m5/m15.joblib`, `adaptive_zone_weights.json`, `xauusd-zone-llm-q8_0.gguf` |
 | `F:\XAUUSD_AI_Suite\app\indicators\` | อินดิเคเตอร์ Pine Script v5 สำหรับ TradingView (`SQZMOM_MACDL_Tuned.pine`, `MasterWyckoff_XAUUSD.pine`, `RSI_Flip_D_Visualizer.pine`, `AMD_Box_XAUUSD.pine`) |
-| `F:\XAUUSD_AI_Suite\app\tests\` | ชุดทดสอบอัตโนมัติ 12 ไฟล์ (`54` test cases — ต้องผ่าน `54/54` ทุกครั้งหลังแก้โค้ด) |
+| `F:\XAUUSD_AI_Suite\app\tests\` | ชุดทดสอบอัตโนมัติ 15 ไฟล์ (`62` test cases — ต้องผ่าน `62/62` ทุกครั้งหลังแก้โค้ด) |
 | `F:\XAUUSD_AI_Suite\research_hub\` | ศูนย์วิจัยและแบ็คเทส Causal Out-of-Sample (Phase 1–4, วิจัยข้อมูล 1.4 ล้านแท่ง, Neural Net, EA Backtest) |
 | `F:\XAUUSD_AI_Suite\venv\` | Python Virtual Environment หลัก (`PyTorch + CUDA + scikit-learn + joblib + MetaTrader5`) |
 | `F:\XAUUSD_AI_Suite\ollama_models\` | โมเดล Ollama (`xauusd-zone-llm` v4) |
@@ -34,8 +37,9 @@
 3. **Preserve Manual Trading & Clean TradingView UI (`footprint_dashboard.py`)**:
    - ห้ามทำระบบเทรดมือพังเด็ดขาด: ปุ่ม `BUY / SELL / BUY LIMIT / SELL LIMIT`, เส้น `Entry / SL / TP` ลากปรับบนกราฟได้, กล่องแรเงาวัดระยะ **Risk (แดง) / Reward (เขียว) + `RR 1:X.X`**, และปุ่มคำนวณ Lot ตาม **Risk %**
    - รักษาความคลีนสไตล์ TradingView Dark (`#131722`, เขียว `#089981`, แดง `#f23645`): อินดิเคเตอร์เสริมและปุ่ม `Signals` บนกราฟต้อง **ปิดเป็นค่าเริ่มต้น (`false`)** ไม่รกกราฟ และห้ามใช้สีเหลืองกับลูกศรซิกเนลบนกราฟ
+   - **ห้ามใช้ EMA มากรองตัดสัญญาณสวนเทรนด์** (ผู้ใช้สั่งห้ามชัดเจน — ใช้ `Asym-1` + `HoldMid3` แทน)
 4. **Always Verify Before & After Editing**:
-   - ทุกครั้งที่แก้โค้ดใน `app\` ต้องรัน `unittest` ให้ผ่านครบ `54/54` และรีสตาร์ท `standalone_app.py` (หากเป็น PowerShell 5.1 บน Windows ห้ามใช้ `&&` ให้ใช้ `;`)
+   - ทุกครั้งที่แก้โค้ดใน `app\` ต้องรัน `unittest` ให้ผ่านครบ `62/62` และรีสตาร์ท `standalone_app.py` (หากเป็น PowerShell 5.1 บน Windows ห้ามใช้ `&&` ให้ใช้ `;`)
    - มีไฟล์สำรองก่อนเพิ่มตัวกรอง `Asym-1` อยู่ที่ `app\footprint_dashboard.py.bak_pre_asym1`
 
 ---
@@ -55,12 +59,16 @@
   1. **`Delta`**: Delta Histogram / CVD / Volume
   2. **`MACD Leader`**: **Squeeze-Coupled MACD Leader `(8, 21, 5)`** + แท่ง `SQZMOM Histogram` + เส้น `Coupled Signal` สีส้ม + จุดบีบตัวบนเส้น `0` (**จุดสีฟ้าไซอัน `#22d3ee` = `SQZ ON`**, จุดเทาจาง = `SQZ OFF`, `KC=14` อัตโนมัติบน M15 / `20` บน M5)
   3. **`WT Pro`**: **Wave Trend Pro + Squeeze** (Non-Repainting) พร้อมตั้งค่าละเอียดทุกพารามิเตอร์ และติ๊กเปิด/ปิด + ปรับความยาว/สี/ความหนา/รูปแบบเส้นของ **`EMA 1–4` แยกอิสระทีละเส้น**, `Wave 1/2`, `S/R`, `Divergence`, `BOS/CHoCH`, `ATR SL/TP1/TP2`, `Dashboard`, และจุด `Squeeze`
+- **Market Structure (MSS) + แจ้งเตือน Windows**: engine emit ค่า `ev_type="MSS"` ครบทุกจุดกลับโครงสร้าง (**ไม่ emit `CHoCH` แล้ว** — ดู `engines/market_structure.py` บรรทัด 159/196) และยิงแจ้งเตือนเดสก์ท็อปผ่าน Windows ได้ทั้งจาก `footprint_dashboard.py` และ `standalone_app.py`
+- **Bar Replay (ใช้งานได้สมบูรณ์)**: แก้แถบ `#ohlcHud` / `#tvQuickTrade` ที่เคยทับปุ่ม Replay, หักความสูง `#replayBar` ใน `resizeCanvases()`, แก้ Pan/Zoom ให้ใช้ `getCandles().length`; ปุ่ม `✂ เลือกจุดตัดกราฟ`, `+5`, `↺ รีเซ็ตพอร์ต`, ปรับความเร็วสด; คีย์ลัด `Space` = เล่น/หยุด, `←` / `→` = ทีละแท่ง
+- **บล็อกเช็กไส้ในกรอบสะสม (`📦 บล็อกเช็กกวาด/พัง` + `🎯 ลากเช็กกรอบ`)**: แสดง**เฉพาะ 1 บล็อกล่าสุด** (ลบบล็อกเก่าอัตโนมัติ) พร้อมเส้น `POC` ข้างใน และป้ายฟันธงภาษาไทย `กรอบสะสม` / `กวาดหลอกล่าง · SPRING` / `กวาดหลอกบน · UTAD` / `กำลังแหย่...` / `พังจริง/ย้ายฐานขึ้น-ลง`; โทนสีกล่อง/เส้นขอบ/ป้ายคำอ่านซอฟโปร่งใสไม่รกกราฟ และมี guard กัน `ConnectionAbortedError` ตอนรีเฟรชหน้าเว็บ
 
 ### B. Signal & AI Scoring Engines (`app\engines\`)
 - **`wyckoff_signals.py`**: ประเมินสัญญาณบนโซนและประวัติกราฟ (`Master Wyckoff`: `Spring/UTAD | RSI Div | NoSupply | Absorption` + `RSI(14) Flip <= 3 bars` หรือ `WK_LPS/LPSY`, `SWEEP_ACCUM_BRK`, `SQUEEZE_EXPLODE`) แบ่งระดับ `A+ (SNIPER)`, `A (MASTER_WK)`, `B (WATCH)`
 - **`neural_scorer.py`**: โหลด PyTorch `ZoneTimeSeriesNet` (`zone_ts_nn_csv_m5.pt` / `m15.pt`) ให้คะแนนความน่าจะเป็น `nn_prob_bounce` และ `nn_prob_trend4`
 - **`zone_scoring.py`**: รวมคะแนน Adaptive Zone Weights + Wyckoff Adjustments + Negative Filters (`TL_SWEPT`, `CASCADE_2+`, `APPROACH_COMPRESSION`, `TIME_DECAY_STALL`, `LONDON_FIX_15_16`, `M15_HIGH_VOL`)
-- **`llm_analyst.py`**: เชื่อมต่อโมเดล Ollama `xauusd-zone-llm` (v4)
+- **`llm_analyst.py`**: เชื่อมต่อโมเดล Ollama `xauusd-zone-llm` (v4) พร้อม `_resolve_ollama_model()` สลับไปใช้ tag `:latest` อัตโนมัติ (กัน `HTTP Error 404`)
+- **`train_m30_nn.py`** (ที่ `app\`): สคริปต์เทรน `zone_ts_nn_csv_m30.pt` สำหรับงานวิจัย Wyckoff 2.0 `80% Rule` บน M30
 
 ---
 
@@ -92,7 +100,7 @@
 > **หมายเหตุสำหรับ AI**: บน Windows PowerShell 5.1 ห้ามเชื่อมคำสั่งด้วย `&&` ให้ใช้ `;` แทน
 
 ```powershell
-# 1. รัน Unit Tests ทั้งหมด (ต้องได้ Ran 54 tests ... OK)
+# 1. รัน Unit Tests ทั้งหมด (ต้องได้ Ran 62 tests ... OK)
 Set-Location F:\XAUUSD_AI_Suite\app; F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
 
 # 2. รันเซิร์ฟเวอร์แอปหลัก (http://127.0.0.1:8765)
