@@ -1,0 +1,13 @@
+#!/bin/sh
+root=$(git rev-parse --show-toplevel)
+py="$root/venv/Scripts/python.exe"
+if [ ! -f "$py" ]; then
+    py="python"
+fi
+"$py" "$root/tools/docs_check.py"
+rc=$?
+if [ $rc -ne 0 ]; then
+    echo "DOC DRIFT DETECTED - commit blocked. Fix docs before committing."
+    exit $rc
+fi
+exit 0
