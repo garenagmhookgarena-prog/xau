@@ -2644,24 +2644,23 @@ function renderAll() {
     }
   }
 
-  // 3b. Active H4 SIG & D1 SIG Zones (PAT1 / PAT2 / PAT3 + Counting Bar)
+  // 3b. Active H4 SIG & D1 SIG Zones (CONFIRMED closed SIG + CountBar only)
   const _drawSigZone = (hs, tfLabel, accentBuy, accentSell, yOff) => {
-    if (!hs || hs.status === 'BROKEN' || hs.z_hi < lo || hs.z_lo > hi) return;
+    if (!hs || hs.status !== 'CONFIRMED' || hs.z_hi < lo || hs.z_lo > hi) return;
     const isBuy = hs.direction === 'BUY';
-    const isPot = hs.status === 'POTENTIAL';
     const yTop = yOf(Math.min(hi, hs.z_hi));
     const yBot = yOf(Math.max(lo, hs.z_lo));
     const boxH = Math.max(4, yBot - yTop);
-    let startIdx = candles.findIndex(c => c.time >= hs.active_from);
+    let startIdx = candles.findIndex(c => c.time >= hs.sig_time);
     if (startIdx < 0) startIdx = s;
     const x1 = Math.max(0, xOf(startIdx));
     const x2 = PW;
     if (x2 <= x1 + 4) return;
     ctx.save();
     ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
-    ctx.strokeStyle = isPot ? 'rgba(251, 191, 36, 0.70)' : (isBuy ? accentBuy.stroke : accentSell.stroke);
+    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
     ctx.lineWidth = 1.25;
-    ctx.setLineDash(isPot ? [3, 4] : [6, 4]);
+    ctx.setLineDash([6, 4]);
     ctx.fillRect(x1, yTop, x2 - x1, boxH);
     ctx.strokeRect(x1, yTop, x2 - x1, boxH);
     if (hs.post_wick >= lo && hs.post_wick <= hi) {
@@ -2674,8 +2673,7 @@ function renderAll() {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    const stTxt = isPot ? '⏳ รอแท่งนับปิด' : '✅ ยืนยันแล้ว · รอรีเทส';
-    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type} · ${stTxt}`;
+    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type} · ยืนยันแล้ว (รอรีเทส)`;
     ctx.font = '600 11px Tahoma, sans-serif';
     const tw = ctx.measureText(tag).width + 14;
     const bx = Math.max(x1 + 4, PW - tw - 8);
@@ -5530,7 +5528,8 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
             cur_close = float(rates[-1]["close"])
 
-            for i in range(n - 1, 11, -1):
+            # Only scan bars where BOTH SIG (i) and Counting Bar (i+1) are 100% CLOSED
+            for i in range(n - 2, 11, -1):
                 atr = sum(rng[i - 10 : i]) / 10.0
                 body = abs(c[i] - o[i])
                 body_pct = body / rng[i]
@@ -5566,23 +5565,8 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if not sig_dir:
                     continue
 
-                # SIG-08/09: Counting bar check
+                # SIG-08/09: Counting bar (i+1) is already closed; check no body violation
                 mid = (o[i] + c[i]) / 2.0
-                if i == n - 1:
-                    # Latest closed bar is SIG; counting bar is still forming -> POTENTIAL
-                    post_wick = l[i] if sig_dir == "BUY" else h[i]
-                    result = {
-                        "direction": sig_dir,
-                        "sig_type": sig_type,
-                        "status": "POTENTIAL",
-                        "sig_time": t[i],
-                        "active_from": t[i] + bar_sec,
-                        "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
-                        "z_hi": round(mid if sig_dir == "BUY" else post_wick, 2),
-                        "post_wick": round(post_wick, 2),
-                    }
-                    break
-
                 cb = i + 1
                 if sig_dir == "BUY" and c[cb] < o[i]:
                     continue
@@ -5612,14 +5596,13 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
     except Exception:
         result = None
     _TF_SIG_CACHE[cache_key] = {"ts": now, "data": result}
-    if result and result.get("status") in ("POTENTIAL", "CONFIRMED"):
-        sig_key = (int(result["sig_time"]), str(result["status"]))
+    if result and result.get("status") == "CONFIRMED":
+        sig_key = (int(result["sig_time"]), "CONFIRMED")
         prev_key = _LAST_NOTIFIED_SIG.get(cache_key)
         _LAST_NOTIFIED_SIG[cache_key] = sig_key
         if prev_key is not None and prev_key != sig_key:
-            st_th = "ยืนยันแล้ว (รอรีเทส)" if result["status"] == "CONFIRMED" else "เกิด SIG ใหม่ (รอแท่งนับปิด)"
             notify_windows_async(
-                f"🧭 {tf_name} {result['direction']} {result['sig_type']} · {st_th}",
+                f"🧭 {tf_name} {result['direction']} {result['sig_type']} · ยืนยันแล้ว (รอรีเทส)",
                 f"{symbol} กรอบ {result['z_lo']} - {result['z_hi']} | แนวพังกรอบ: {result['post_wick']}",
             )
     return result
