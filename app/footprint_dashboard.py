@@ -2339,20 +2339,9 @@ function renderAll() {
         t.walls.slice(0, 3).forEach(w => { const p = Number(w.price); if (isFinite(p)) lwPrices.push(p); });
       }
     });
-    // Keep chart clean: show only top 2 nearest key DEMAND + top 2 nearest key SUPPLY zones
-    const curPxZ = candles.length ? candles[candles.length - 1].close : (0.5 * (lo + hi));
-    const visZones = state.bundle.zones_data.zones.filter(z =>
-      z.status !== 'WEAKENED' && z.status !== 'INVALIDATED' && z.high >= lo && z.low <= hi
-    );
-    const zRank = z => {
-      const mid = 0.5 * (z.low + z.high);
-      const dist = Math.abs(curPxZ - mid);
-      const bonus = (z.high_bounce ? -50 : 0) + (String(z.grade || '').startsWith('A') ? -20 : 0);
-      return dist + bonus;
-    };
-    const topDem = visZones.filter(z => z.type === 'DEMAND').sort((a, b) => zRank(a) - zRank(b)).slice(0, 2);
-    const topSup = visZones.filter(z => z.type !== 'DEMAND').sort((a, b) => zRank(a) - zRank(b)).slice(0, 2);
-    [...topDem, ...topSup].forEach(z => {
+    state.bundle.zones_data.zones.forEach(z => {
+      if (z.status === 'WEAKENED' || z.status === 'INVALIDATED') return;
+      if (z.high < lo || z.low > hi) return;
       const y1 = yOf(z.high), y2 = yOf(z.low);
       const boxH = Math.max(3, y2 - y1);
       const isDem = z.type === 'DEMAND';
@@ -5524,6 +5513,7 @@ _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
     """Find latest active H4/D1 SIG (all 5 patterns) + Counting-Bar zone on closed bars."""
+    import time
     now = time.time()
     cache_key = f"{symbol}:{tf_name}"
     cached = _TF_SIG_CACHE.get(cache_key)
