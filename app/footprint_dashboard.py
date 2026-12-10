@@ -149,7 +149,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="tb-group" title="เช็กไส้ในของกรอบสะสม (Accumulation / AMD) ล่าสุดอันเดียว: แยกกวาดหลอก (LVN) vs พังจริง และลบบล็อกเก่าอัตโนมัติ">
       <button class="lyr-btn vp-pro active" id="btnVp" onclick="toggleLayer('vp', this)">📦 บล็อกเช็กกวาด/พัง</button>
       <button class="lyr-btn" onclick="activateFrvpTool()" title="ลากคลุมกรอบที่สนใจเอง 1 บล็อก (ลบบล็อกเก่าอัตโนมัติ)" style="color:#38bdf8;">🎯 ลากเช็กกรอบ</button>
-      <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG + แท่งนับผ่าน (รอราคาย่อเข้ารีเทสแล้วเข้า M5)" style="color:#fbbf24;">🧭 H4 SIG</button>
+      <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG (5 รูปแบบ + แท่งนับ)" style="color:#fbbf24;">🧭 H4 SIG</button>
+      <button class="lyr-btn" id="btnD1Sig" onclick="toggleLayer('d1sig', this)" title="กรอบ D1 SIG (5 รูปแบบ + แท่งนับ ภาพใหญ่รายวัน)" style="color:#c084fc;">🏛️ D1 SIG</button>
     </div>
     <div class="tb-group">
       <span style="color:var(--txt-lo);padding-left:5px;">Step</span>
@@ -554,7 +555,7 @@ let state = {
   tf: 'M5',
   bundle: null,
   llmCsv: {},
-  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, fp: false, spots: false },
+  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, d1sig: false, fp: false, spots: false },
   vpMode: 'accum_block',
   tool: 'cursor',
   viewStart: 0,
@@ -1035,7 +1036,7 @@ function updateResIndCfg() {
 }
 function syncIndCheck(name, val) {
   state.layers[name] = val;
-  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', fp: 'btnFp' };
+  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', d1sig: 'btnD1Sig', fp: 'btnFp' };
   const btn = document.getElementById(btnMap[name]);
   if (btn) btn.classList.toggle('active', val);
   renderAll();
@@ -2338,9 +2339,20 @@ function renderAll() {
         t.walls.slice(0, 3).forEach(w => { const p = Number(w.price); if (isFinite(p)) lwPrices.push(p); });
       }
     });
-    state.bundle.zones_data.zones.forEach(z => {
-      if (z.status === 'WEAKENED' || z.status === 'INVALIDATED') return;
-      if (z.high < lo || z.low > hi) return;
+    // Keep chart clean: show only top 2 nearest key DEMAND + top 2 nearest key SUPPLY zones
+    const curPxZ = candles.length ? candles[candles.length - 1].close : (0.5 * (lo + hi));
+    const visZones = state.bundle.zones_data.zones.filter(z =>
+      z.status !== 'WEAKENED' && z.status !== 'INVALIDATED' && z.high >= lo && z.low <= hi
+    );
+    const zRank = z => {
+      const mid = 0.5 * (z.low + z.high);
+      const dist = Math.abs(curPxZ - mid);
+      const bonus = (z.high_bounce ? -50 : 0) + (String(z.grade || '').startsWith('A') ? -20 : 0);
+      return dist + bonus;
+    };
+    const topDem = visZones.filter(z => z.type === 'DEMAND').sort((a, b) => zRank(a) - zRank(b)).slice(0, 2);
+    const topSup = visZones.filter(z => z.type !== 'DEMAND').sort((a, b) => zRank(a) - zRank(b)).slice(0, 2);
+    [...topDem, ...topSup].forEach(z => {
       const y1 = yOf(z.high), y2 = yOf(z.low);
       const boxH = Math.max(3, y2 - y1);
       const isDem = z.type === 'DEMAND';
@@ -2653,57 +2665,66 @@ function renderAll() {
     }
   }
 
-  // 3b. Active H4 SIG Zone (H4 SIG + CountBar -> Retest Zone for M5 Entry)
-  if (state.layers.h4sig && state.bundle && state.bundle.h4_sig) {
-    const hs = state.bundle.h4_sig;
-    if (hs.status === 'ACTIVE' && hs.z_hi >= lo && hs.z_lo <= hi) {
-      const isBuy = hs.direction === 'BUY';
-      const yTop = yOf(Math.min(hi, hs.z_hi));
-      const yBot = yOf(Math.max(lo, hs.z_lo));
-      const boxH = Math.max(4, yBot - yTop);
-      let startIdx = candles.findIndex(c => c.time >= hs.active_from);
-      if (startIdx < 0) startIdx = s;
-      const x1 = Math.max(0, xOf(startIdx));
-      const x2 = PW;
-      if (x2 > x1 + 4) {
-        ctx.save();
-        ctx.fillStyle = isBuy ? 'rgba(34, 197, 94, 0.08)' : 'rgba(239, 68, 68, 0.08)';
-        ctx.strokeStyle = isBuy ? 'rgba(74, 222, 128, 0.55)' : 'rgba(248, 113, 113, 0.55)';
-        ctx.lineWidth = 1.25;
-        ctx.setLineDash([6, 4]);
-        ctx.fillRect(x1, yTop, x2 - x1, boxH);
-        ctx.strokeRect(x1, yTop, x2 - x1, boxH);
-
-        // Invalidation line (post-SIG wick)
-        if (hs.post_wick >= lo && hs.post_wick <= hi) {
-          const yInv = yOf(hs.post_wick);
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-          ctx.setLineDash([3, 3]);
-          ctx.beginPath();
-          ctx.moveTo(x1, yInv);
-          ctx.lineTo(x2, yInv);
-          ctx.stroke();
-        }
-
-        // Clean right-aligned badge
-        ctx.setLineDash([]);
-        const tag = `🧭 H4 ${hs.direction} SIG (${hs.sig_type}) · รอรีเทสเข้า M5`;
-        ctx.font = '600 11px Tahoma, sans-serif';
-        const tw = ctx.measureText(tag).width + 14;
-        const bx = Math.max(x1 + 4, PW - tw - 8);
-        const by = Math.max(6, yTop - 20);
-        ctx.fillStyle = isBuy ? 'rgba(20, 42, 34, 0.88)' : 'rgba(46, 22, 26, 0.88)';
-        ctx.strokeStyle = isBuy ? 'rgba(74, 222, 128, 0.65)' : 'rgba(248, 113, 113, 0.65)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, tw, 18, 4);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = isBuy ? '#86efac' : '#fca5a5';
-        ctx.fillText(tag, bx + 7, by + 13);
-        ctx.restore();
-      }
+  // 3b. Active H4 SIG & D1 SIG Zones (5 SIG patterns + CountBar -> Retest Zone)
+  const _drawSigZone = (hs, tfLabel, accentBuy, accentSell, yOff) => {
+    if (!hs || hs.status !== 'ACTIVE' || hs.z_hi < lo || hs.z_lo > hi) return;
+    const isBuy = hs.direction === 'BUY';
+    const yTop = yOf(Math.min(hi, hs.z_hi));
+    const yBot = yOf(Math.max(lo, hs.z_lo));
+    const boxH = Math.max(4, yBot - yTop);
+    let startIdx = candles.findIndex(c => c.time >= hs.active_from);
+    if (startIdx < 0) startIdx = s;
+    const x1 = Math.max(0, xOf(startIdx));
+    const x2 = PW;
+    if (x2 <= x1 + 4) return;
+    ctx.save();
+    ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
+    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([6, 4]);
+    ctx.fillRect(x1, yTop, x2 - x1, boxH);
+    ctx.strokeRect(x1, yTop, x2 - x1, boxH);
+    if (hs.post_wick >= lo && hs.post_wick <= hi) {
+      const yInv = yOf(hs.post_wick);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(x1, yInv);
+      ctx.lineTo(x2, yInv);
+      ctx.stroke();
     }
+    ctx.setLineDash([]);
+    const tag = `${tfLabel} ${hs.direction} SIG (${hs.sig_type}) · รอรีเทส`;
+    ctx.font = '600 11px Tahoma, sans-serif';
+    const tw = ctx.measureText(tag).width + 14;
+    const bx = Math.max(x1 + 4, PW - tw - 8);
+    const by = Math.max(6, yTop - 20 + yOff);
+    ctx.fillStyle = isBuy ? accentBuy.bg : accentSell.bg;
+    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw, 18, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isBuy ? accentBuy.txt : accentSell.txt;
+    ctx.fillText(tag, bx + 7, by + 13);
+    ctx.restore();
+  };
+  if (state.layers.h4sig && state.bundle && state.bundle.h4_sig) {
+    _drawSigZone(
+      state.bundle.h4_sig, '🧭 H4',
+      { fill: 'rgba(34,197,94,0.08)', stroke: 'rgba(74,222,128,0.55)', bg: 'rgba(20,42,34,0.88)', txt: '#86efac' },
+      { fill: 'rgba(239,68,68,0.08)', stroke: 'rgba(248,113,113,0.55)', bg: 'rgba(46,22,26,0.88)', txt: '#fca5a5' },
+      0
+    );
+  }
+  if (state.layers.d1sig && state.bundle && state.bundle.d1_sig) {
+    _drawSigZone(
+      state.bundle.d1_sig, '🏛️ D1',
+      { fill: 'rgba(192,132,252,0.08)', stroke: 'rgba(192,132,252,0.60)', bg: 'rgba(38,24,54,0.88)', txt: '#e9d5ff' },
+      { fill: 'rgba(244,114,182,0.08)', stroke: 'rgba(244,114,182,0.60)', bg: 'rgba(54,22,38,0.88)', txt: '#fbcfe8' },
+      -20
+    );
   }
 
   // 4. Market Structure Layer (TradingView SMC style: 1 line + 1 centered label per swing level)
@@ -5498,21 +5519,24 @@ def _read_llm_csv() -> dict[str, str]:
     return {}
 
 
-_H4_SIG_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
+_TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 
 
-def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
-    """Find latest active H4 SIG + Counting-Bar zone (strictly on closed H4 bars)."""
+def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
+    """Find latest active H4/D1 SIG (all 5 patterns) + Counting-Bar zone on closed bars."""
     now = time.time()
-    if now - float(_H4_SIG_CACHE.get("ts", 0.0)) < 30.0:
-        return _H4_SIG_CACHE.get("data")
+    cache_key = f"{symbol}:{tf_name}"
+    cached = _TF_SIG_CACHE.get(cache_key)
+    if cached and (now - float(cached.get("ts", 0.0))) < 30.0:
+        return cached.get("data")
     result: dict[str, Any] | None = None
     try:
         import MetaTrader5 as mt5  # type: ignore
 
-        rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H4, 0, 40)
+        tf_const = mt5.TIMEFRAME_D1 if tf_name == "D1" else mt5.TIMEFRAME_H4
+        bar_sec = 86400 if tf_name == "D1" else 14400
+        rates = mt5.copy_rates_from_pos(symbol, tf_const, 0, 40)
         if rates is not None and len(rates) >= 18:
-            # Exclude currently forming H4 bar (index -1); closed bars are 0 .. len-2
             n = len(rates) - 1
             o = [float(r["open"]) for r in rates[:n]]
             h = [float(r["high"]) for r in rates[:n]]
@@ -5522,31 +5546,40 @@ def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
             cur_close = float(rates[-1]["close"])
 
-            # Scan newest -> oldest for latest valid H4 SIG + CountBar (i <= n - 2)
             for i in range(n - 2, 11, -1):
                 atr = sum(rng[i - 10 : i]) / 10.0
                 body = abs(c[i] - o[i])
                 prev_hi = max(h[i - 10 : i])
                 prev_lo = min(l[i - 10 : i])
+                lw = min(o[i], c[i]) - l[i]
+                uw = h[i] - max(o[i], c[i])
 
                 sig_dir = ""
                 sig_type = ""
+                # 1) BOS / MSS, 2) ENGULFING, 3) PIERCING (>50%), 4) PINBAR, 5) STAR (3-bar)
                 if c[i] > prev_hi and body > 0.5 * atr:
                     sig_dir, sig_type = "BUY", "BOS"
                 elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 1] and o[i] <= c[i - 1] and body > 0.5 * atr:
                     sig_dir, sig_type = "BUY", "ENGULFING"
                 elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] > (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
                     sig_dir, sig_type = "BUY", "PIERCING"
+                elif lw > 2.0 * body and lw > 0.55 * rng[i] and rng[i] > 0.6 * atr:
+                    sig_dir, sig_type = "BUY", "PINBAR"
+                elif c[i - 2] < o[i - 2] and abs(c[i - 2] - o[i - 2]) > 0.5 * atr and abs(c[i - 1] - o[i - 1]) < 0.35 * abs(c[i - 2] - o[i - 2]) and c[i] > o[i] and c[i] > (o[i - 2] + c[i - 2]) / 2.0:
+                    sig_dir, sig_type = "BUY", "STAR"
                 elif c[i] < prev_lo and body > 0.5 * atr:
                     sig_dir, sig_type = "SELL", "BOS"
                 elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 1] and o[i] >= c[i - 1] and body > 0.5 * atr:
                     sig_dir, sig_type = "SELL", "ENGULFING"
                 elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] < (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
                     sig_dir, sig_type = "SELL", "PIERCING"
+                elif uw > 2.0 * body and uw > 0.55 * rng[i] and rng[i] > 0.6 * atr:
+                    sig_dir, sig_type = "SELL", "PINBAR"
+                elif c[i - 2] > o[i - 2] and abs(c[i - 2] - o[i - 2]) > 0.5 * atr and abs(c[i - 1] - o[i - 1]) < 0.35 * abs(c[i - 2] - o[i - 2]) and c[i] < o[i] and c[i] < (o[i - 2] + c[i - 2]) / 2.0:
+                    sig_dir, sig_type = "SELL", "STAR"
                 if not sig_dir:
                     continue
 
-                # Counting bar (i+1) must close without violating SIG open
                 cb = i + 1
                 if sig_dir == "BUY" and c[cb] < o[i]:
                     continue
@@ -5555,7 +5588,6 @@ def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
 
                 mid = (o[i] + c[i]) / 2.0
                 post_wick = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
-                # Check if any subsequent closed bar or current close broke post_wick
                 broken = False
                 for k in range(cb + 1, n):
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
@@ -5569,7 +5601,7 @@ def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
                     "sig_type": sig_type,
                     "status": "BROKEN" if broken else "ACTIVE",
                     "sig_time": t[i],
-                    "active_from": t[cb] + 14400,
+                    "active_from": t[cb] + bar_sec,
                     "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
                     "z_hi": round(mid if sig_dir == "BUY" else post_wick, 2),
                     "post_wick": round(post_wick, 2),
@@ -5577,8 +5609,7 @@ def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
                 break
     except Exception:
         result = None
-    _H4_SIG_CACHE["ts"] = now
-    _H4_SIG_CACHE["data"] = result
+    _TF_SIG_CACHE[cache_key] = {"ts": now, "data": result}
     return result
 
 
@@ -5620,7 +5651,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     bundle = fetch_tv_chart_bundle(
                         SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
                     )
-                    bundle["h4_sig"] = _compute_active_h4_sig(SYMBOL)
+                    bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
+                    bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
                 self._send_json({"chart": bundle, "llm_csv": _read_llm_csv()})
             except Exception as e:
                 self._send_json({"error": str(e)}, code=500)
