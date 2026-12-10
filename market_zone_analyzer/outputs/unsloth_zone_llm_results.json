@@ -1,0 +1,436 @@
+{
+  "summary": {
+    "total": 50,
+    "correct": 13,
+    "json_valid": 50,
+    "by_side": {
+      "DEMAND": {
+        "total": 25,
+        "correct": 7
+      },
+      "SUPPLY": {
+        "total": 25,
+        "correct": 6
+      }
+    },
+    "by_verdict": {
+      "WATCH": {
+        "total": 25,
+        "correct": 0
+      },
+      "WEAK": {
+        "total": 13,
+        "correct": 13
+      },
+      "STRONG": {
+        "total": 12,
+        "correct": 0
+      }
+    },
+    "accuracy": 0.26,
+    "demand_accuracy": 0.28,
+    "supply_accuracy": 0.24
+  },
+  "samples": [
+    {
+      "idx": 0,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 1,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 2,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 3,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 4,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 5,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 6,
+      "side": "DEMAND",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 7,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 8,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 9,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 10,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 11,
+      "side": "DEMAND",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 12,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 13,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 14,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 15,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 16,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 17,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 18,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 19,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 20,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 21,
+      "side": "DEMAND",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน DEMAND (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 22,
+      "side": "DEMAND",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M15) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 23,
+      "side": "DEMAND",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M15) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 24,
+      "side": "DEMAND",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน DEMAND (M15) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 25,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 26,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนดัน และตรง Volume Profile ไม่ตรง Expected Volume"
+    },
+    {
+      "idx": 27,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนด์ และตรง Drop-Only ไม่ตรง Volume Profile"
+    },
+    {
+      "idx": 28,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 29,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 30,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 31,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 32,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 33,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 34,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 35,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 36,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 37,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 38,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนด์ และตรง Displacement ไม่พอ"
+    },
+    {
+      "idx": 39,
+      "side": "SUPPLY",
+      "expected_verdict": "STRONG",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 40,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนดันปิด"
+    },
+    {
+      "idx": 41,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนดัน และตรง Drop"
+    },
+    {
+      "idx": 42,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 43,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนดันปิด"
+    },
+    {
+      "idx": 44,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 45,
+      "side": "SUPPLY",
+      "expected_verdict": "WEAK",
+      "pred_verdict": "WEAK",
+      "match": true,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 46,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 47,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 48,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) ถูกปิดทะลุเร็ว แรงต้าน/รับไม่พอ"
+    },
+    {
+      "idx": 49,
+      "side": "SUPPLY",
+      "expected_verdict": "WATCH",
+      "pred_verdict": "WEAK",
+      "match": false,
+      "pred_note": "โซน SUPPLY (M5) มี Rejection ชัดเจน แต่ตรงเทรนด์ และตรง Displacement ไม่ตรง Volume Profile"
+    }
+  ]
+}

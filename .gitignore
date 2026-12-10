@@ -1,0 +1,50 @@
+# --- env / runtime (ห้าม commit) ---
+venv/
+hf_cache/
+ollama_models/
+**/__pycache__/
+*.pyc
+
+# --- Chromium / webview profiles: 883 MB / 3,871 ไฟล์! (ห้ามพลาด) ---
+market_zone_analyzer/cache/
+app/cache/
+**/app_window_profile/
+**/ProvenanceData/
+**/component_crx_cache/
+
+# --- น้ำหนักโมเดล / artifacts ---
+*.gguf
+*.pt
+*.pth
+*.joblib
+*.safetensors
+*.bin
+**/tokenizer.json
+**/vocab.json
+**/merges.txt
+**/merged_hf/
+**/adapter/
+**/ckpt/
+app/models/zone_llm_build/
+app/datasets/ICT/
+
+# --- vendor ซ้ำกับ venv ---
+research_hub/vendor/
+
+# --- datasets / ผลรันขนาดใหญ่ ---
+**/*.csv
+**/*.jsonl
+**/*.parquet
+**/results/*.csv
+**/results/*.parquet
+
+# --- build / installer ---
+installer/
+*.exe
+dist/
+build/
+
+# --- backup files ---
+*.bak
+*.bak_*
+_backup/

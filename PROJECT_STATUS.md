@@ -1,0 +1,49 @@
+# XAUUSD_AI_Suite — สถานะงานปัจจุบัน & บันทึกผลการวิจัย (Drive F Backup)
+
+> **อัปเดตล่าสุด:** 2026-12-10 18:08 (+07:00)  
+> **โปรเจกต์:** `F:\XAUUSD_AI_Suite\app`  
+> **เซิร์ฟเวอร์ Dashboard:** `http://127.0.0.1:8765` (`standalone_app.py`)  
+> **Local LLM (Ollama):** `xauusd-zone-llm:latest`  
+> **UI Mockups (Drive F):** `F:\XAUUSD_AI_Suite\docs\ui_mockups\ui_mockup_1..3*.png`  
+> **Git Repo:** `F:\XAUUSD_AI_Suite\.git` + `.gitignore` (Baseline commit 62/62 OK)
+
+---
+
+## 1. สิ่งที่แก้ไขและทำเสร็จแล้ว (Verified)
+- **Market Structure (`MSS`) & แจ้งเตือน Windows:**
+  - แก้ `engines/market_structure.py` ให้ emit `MSS` ครบทุกจุดกลับโครงสร้าง (ตัด `CHoCH` ออก) และแก้ `footprint_dashboard.py` + `standalone_app.py` ให้เด้งแจ้งเตือน MSS ผ่าน Windows ได้ (ผ่าน 62 unit tests)
+- **แก้ `HTTP Error 404` ปุ่มถาม AI:**
+  - เพิ่ม `_resolve_ollama_model()` ใน `engines/llm_analyst.py` ให้สลับไปใช้ `xauusd-zone-llm:latest` อัตโนมัติ และแก้ค่า default ใน `standalone_app.py`, `analyzer.py`, `footprint_dashboard.py`
+- **แก้ Bar Replay ให้ใช้งานได้สมบูรณ์ (`footprint_dashboard.py`):**
+  - แก้แถบ `#ohlcHud` / `#tvQuickTrade` ที่เคยทับปุ่ม Replay, หักความสูง `#replayBar` ใน `resizeCanvases()`, แก้ Pan/Zoom ให้ใช้ `getCandles().length`
+  - เพิ่มปุ่ม `✂ เลือกจุดตัดกราฟ`, `+5`, `↺ รีเซ็ตพอร์ต`, ปรับความเร็วสด, และคีย์ลัด (`Space` เล่น/หยุด, `←`/`→` ทีละแท่ง)
+- **เพิ่มบล็อกเช็กไส้ในกรอบสะสม (`📦 บล็อกเช็กกวาด/พัง` + `🎯 ลากเช็กกรอบ`):**
+  - แสดงเฉพาะ **1 บล็อกล่าสุด** (ลบบล็อกเก่าอัตโนมัติ) พร้อมเส้น `POC` ข้างใน และป้ายฟันธงภาษาไทย: `กรอบสะสม`, `กวาดหลอกล่าง · SPRING`, `กวาดหลอกบน · UTAD`, `กำลังแหย่...`, `พังจริง/ย้ายฐานขึ้น-ลง`
+  - ปรับโทนสีกล่อง เส้นขอบ และป้ายคำอ่านให้ซอฟต์โปร่งใส สบายตา ไม่รกกราฟ และเพิ่ม guard กัน `ConnectionAbortedError` ตอนรีเฟรชหน้าเว็บ
+
+---
+
+## 2. สรุปผลการวิจัย & Backtest (Strictly Causal บนข้อมูล `XAUUSD`)
+| แนวคิด / สูตรที่ทดสอบ | Timeframe | ความถี่ | ผลลัพธ์จริง | ข้อสรุป |
+| :--- | :---: | :---: | :--- | :--- |
+| **Wyckoff 2.0 `80% Rule` (วัน Balanced)** | `M30` (79 วัน) | 11 (~4/เดือน) | TP1(`VPOC`) **81.8%**, TP2 **63.6%**, MedMFE **3.31R**, AvgR **+1.31R** | เวิร์กจริง (เหมาะเสริมช่วงตลาดพักตัว) |
+| **`M5 True MSS` (`H1 Aligned + 2-Move 50%`)** | `M5` (15 วัน) | 42 (~2.8/วัน) | WR@1:1.5 **52.4%** (**+0.33R**), WR@1:2 **38.1%**, MedMFE **1.59R** | เวิร์กจริง (ห้ามไล่แท่ง Displacement) |
+| **`SOT` & `Weis Wave` (Tick Volume)** | `M5–H1` (427–473 โซน) | — | แทบไม่เพิ่ม Winrate เทียบ Baseline | ไม่คุ้มใส่ระบบ (MT5 CFD ไม่มี Real Volume) |
+| **`VP Sweep -> MSS + Delta+`** | `M5/M15/M30` | — | ติดลบทุก TF (`-0.02R` ถึง `-0.21R`, MedMFE `0.72R`) | รอ `MSS` ในกรอบช้าไป จนชน `VPOC` |
+| **บล็อกเช็กกวาด/พัง (`SPRING/UTAD` + `H1` + `Delta`)** | `M5` (14 วัน) | 27 (~1.9/วัน) | ถึง `POC` **74.1%**, WR@1:1.5 **48.1%–51.4%** (**+0.20R ถึง +0.28R**) | เวิร์กจริงบน `M5` |
+| **บล็อกเช็กกวาด/พัง (`SPRING/UTAD` + `H1` + `Delta`)** | `M15` (41 วัน) | 30 (~0.7/วัน) | ถึง `POC` **70.0%**, WR@1:1.5 **60.0%–60.5%** (**+0.50R ถึง +0.51R**), MedMFE **1.92R** | คมที่สุดบน `M15` |
+| **เทรด `M1` ล้วน (`XAUUSDm`)** | `M1` (4 วัน) | 79 (~20/วัน) | WR@1:1.5 **25.8%–29.1%** (**-0.25R ถึง -0.29R**) | ไม่ไหว — Spread `$1.99` เกือบเท่า M1 ATR (`$2.27`) |
+
+---
+
+## 3. งานที่ค้าง / รอตัดสินใจ
+1. **เลือกดีไซน์หน้าต่าง UI ใหม่ (ทำภาพตัวอย่างไว้แล้ว 3 แบบ):**
+   - แบบที่ 1: Cyber Glass (Floating Dock + แผงขวา 3 แท็บ)
+   - แบบที่ 2: Gold Institutional Desk (แถบบน 2 ชั้น + โทนดำ-ทอง)
+   - แบบที่ 3: Minimal Sniper Studio (ย้ายแผงยิงออเดอร์ลงแถบล่าง)
+2. **วิจัย `M1` (ถ้าจะทำต่อในอนาคต):** ใช้ Local Python/ML (`PyTorch` / `neural_scorer.py`) เทียบต้นทุน Spread `$1.99` กับ Raw Spread `$0.25` โดยใช้ M1 เฉพาะจุดลั่นไกบนโซน M15/H1
+
+---
+
+## 4. บันทึกการเปลี่ยนแปลง (Changelog)
+- **2026-12-10 17:48:** สร้างไฟล์แบ็คอัปสถานะงาน `F:\XAUUSD_AI_Suite\PROJECT_STATUS.md` เป็นจุดบันทึกหลัก และจะอัปเดตทุกครั้งที่มีการแก้ไขโค้ดหรือสรุปผลการคุย/วิจัย

@@ -1,0 +1,93 @@
+//@version=5
+indicator("Squeeze-Coupled MACD Leader [LazyBear Tuned]", shorttitle="SQZ_MACDL", overlay=false)
+
+// ============================================================================
+// Researched Coupling: Squeeze State (BB/KC) + MACD Leader [LazyBear]
+//   - sqzRatio = BB_Width / KC_Width (< 1.0 = Squeeze ON, >= 1.0 = Squeeze OFF)
+//   - Coupling Mode "Squeeze-Weighted": macdl * clamp(sqzRatio, 0.25, 2.5)
+//     -> Compresses MACD Leader flat during Squeeze ON (cuts chop)
+//     -> Springs outward on Squeeze Release (sqzOff)
+//   - Color-coded by Squeeze State:
+//     Gray = SQZ ON (Wait) | Green (#089981) = SQZ OFF Bull | Red (#f23645) = SQZ OFF Bear
+// ============================================================================
+
+// --- MACD Leader Inputs ---
+grpMacd = "MACD Leader [LazyBear] (Tuned)"
+src = input.source(close, "Source", group=grpMacd)
+shortLength = input.int(8, "Fast Length (Tuned: 8, Classic: 12)", minval=1, group=grpMacd)
+longLength = input.int(21, "Slow Length (Tuned: 21, Classic: 26)", minval=1, group=grpMacd)
+sigLength = input.int(5, "Signal Length (Tuned: 5, Classic: 9)", minval=1, group=grpMacd)
+
+// --- Squeeze Inputs ---
+grpSqz = "Squeeze State [LazyBear]"
+autoKC = input.bool(true, "Auto KC Length (M15=14, M5/Other=20)", group=grpSqz)
+length = input.int(20, "BB Length", minval=1, group=grpSqz)
+mult = input.float(2.0, "BB MultFactor", step=0.1, group=grpSqz)
+manualKC = input.int(20, "Manual KC Length (if Auto OFF)", minval=1, group=grpSqz)
+multKC = input.float(1.5, "KC MultFactor", step=0.1, group=grpSqz)
+useTrueRange = input.bool(true, "Use TrueRange (KC)", group=grpSqz)
+lengthKC = autoKC ? (timeframe.period == "15" ? 14 : 20) : manualKC
+
+// --- Coupling & Display Inputs ---
+grpCpl = "Squeeze + MACD Coupling"
+couplingMode = input.string("Squeeze-Weighted", "Coupling Mode", options=["Squeeze-Weighted", "Raw MACDL", "Squeeze-Normalized (ATR)"], group=grpCpl)
+showSqzHist = input.bool(true, "Show SQZMOM Histogram", group=grpCpl)
+showSignalLine = input.bool(true, "Show Coupled Signal Line", group=grpCpl)
+showMACD = input.bool(false, "Show Standard MACD", group=grpCpl)
+
+// 1. Calculate MACD Leader [LazyBear]
+sema = ta.ema(src, shortLength)
+lema = ta.ema(src, longLength)
+i1 = sema + ta.ema(src - sema, shortLength)
+i2 = lema + ta.ema(src - lema, longLength)
+macdlRaw = i1 - i2
+macd = sema - lema
+
+// 2. Calculate Squeeze State & BB/KC Ratio
+basis = ta.sma(src, length)
+dev = mult * ta.stdev(src, length)
+upperBB = basis + dev
+lowerBB = basis - dev
+
+maKC = ta.sma(src, lengthKC)
+rngKC = useTrueRange ? ta.tr(true) : (high - low)
+rangema = ta.sma(rngKC, lengthKC)
+kcHalf = math.max(rangema * multKC, syminfo.mintick)
+upperKC = maKC + kcHalf
+lowerKC = maKC - kcHalf
+
+sqzOn = (lowerBB > lowerKC) and (upperBB < upperKC)
+sqzOff = (lowerBB < lowerKC) and (upperBB > upperKC)
+noSqz = (not sqzOn) and (not sqzOff)
+
+sqzRatio = dev / kcHalf
+sqzWeight = math.min(math.max(sqzRatio, 0.25), 2.5)
+
+// 3. Couple Squeeze State Directly into MACD Leader
+macdlCoupled = couplingMode == "Squeeze-Weighted" ? macdlRaw * sqzWeight :
+               couplingMode == "Squeeze-Normalized (ATR)" ? macdlRaw / kcHalf :
+               macdlRaw
+
+macdlSig = ta.ema(macdlCoupled, sigLength)
+
+// Optional SQZMOM Histogram (scaled cleanly if Normalized)
+avgHL = math.avg(ta.highest(high, lengthKC), ta.lowest(low, lengthKC))
+avgAll = math.avg(avgHL, ta.sma(close, lengthKC))
+sqzValRaw = ta.linreg(src - avgAll, lengthKC, 0)
+sqzVal = couplingMode == "Squeeze-Normalized (ATR)" ? sqzValRaw / kcHalf : sqzValRaw
+
+// 4. Color MACD Leader by Squeeze + Momentum State
+mlColor = sqzOn ? color.new(#787b86, 15) :
+          (macdlCoupled > macdlCoupled[1] ? #089981 : #f23645)
+
+histColor = sqzVal > 0 ? (sqzVal > nz(sqzVal[1]) ? color.new(#089981, 45) : color.new(#089981, 75)) :
+                         (sqzVal < nz(sqzVal[1]) ? color.new(#f23645, 45) : color.new(#f23645, 75))
+scolor = noSqz ? color.blue : sqzOn ? color.black : color.gray
+
+plot(showSqzHist ? sqzVal : na, title="SQZMOM Histogram", color=histColor, style=plot.style_histogram, linewidth=4)
+plot(0, title="Squeeze State (Black=ON, Gray=OFF)", color=scolor, style=plot.style_cross, linewidth=2)
+hline(0, "Zero Line", color=color.new(color.gray, 60))
+
+plot(macdlCoupled, title="Squeeze-Coupled MACD Leader", color=mlColor, linewidth=2)
+plot(showSignalLine ? macdlSig : na, title="Coupled Signal", color=color.new(#ff9800, 20), linewidth=1)
+plot(showMACD ? macd : na, title="Standard MACD", color=color.new(color.green, 40), linewidth=1)

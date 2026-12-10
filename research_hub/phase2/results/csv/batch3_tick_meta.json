@@ -1,0 +1,7 @@
+{
+  "n_ticks": 12702247,
+  "start_utc": "2026-10-16T14:55:00+00:00",
+  "end_utc": "2026-12-04T14:52:58+00:00",
+  "days_back": 49,
+  "note": "oldest->newest day chunks; <1000-tick carry is dropped at gaps >15min"
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "features": [
+    "width_atr",
+    "depth",
+    "mitigation",
+    "log_age_hours",
+    "delta_flip2",
+    "delta_surge",
+    "delta_absorption",
+    "sweep",
+    "reject_atr",
+    "trend",
+    "dist_ema50_atr",
+    "rel_atr",
+    "bar_range_atr",
+    "approach_net3",
+    "approach_maxrng3",
+    "is_demand",
+    "is_ob",
+    "conf_ob",
+    "conf_ote",
+    "conf_ifvg",
+    "conf_wyckoff",
+    "sess_asia",
+    "sess_london",
+    "sess_ny",
+    "vol_high",
+    "vol_low"
+  ],
+  "n_features": 26,
+  "target": "bounce_2_atr",
+  "feature_row": "hub.models.feature_row (same order)",
+  "models": {
+    "M5": {
+      "file": "hgb_bounce_2atr_m5.joblib"
+    },
+    "M15": {
+      "file": "hgb_bounce_2atr_m15.joblib"
+    }
+  },
+  "notes": "DXY/ICT fields are already encoded inside the 26 features; dxy_sr_proj is not a feature"
+}

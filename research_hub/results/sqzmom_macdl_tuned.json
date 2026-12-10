@@ -1,0 +1,196 @@
+{
+  "M5": {
+    "sig_cross0_sqz": {
+      "params": {
+        "fast": 12,
+        "slow": 26,
+        "sig": 9,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_cross0_sqz",
+      "is_n": 280,
+      "is_exp": 1.031,
+      "oos_n": 139,
+      "oos_2atr": 71.2,
+      "oos_t4": 52.5,
+      "oos_rem_2atr": 59.7,
+      "oos_exp": 1.209,
+      "oos_pf": 4.41
+    },
+    "sig_sqz_rel_fusion": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_sqz_rel_fusion",
+      "is_n": 411,
+      "is_exp": 0.975,
+      "oos_n": 230,
+      "oos_2atr": 74.3,
+      "oos_t4": 43.9,
+      "oos_rem_2atr": 47.4,
+      "oos_exp": 1.099,
+      "oos_pf": 4.52
+    },
+    "sig_fusion_hold3": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_fusion_hold3",
+      "is_n": 1371,
+      "is_exp": 1.125,
+      "oos_n": 873,
+      "oos_2atr": 78.7,
+      "oos_t4": 49.8,
+      "oos_rem_2atr": 55.8,
+      "oos_exp": 1.297,
+      "oos_pf": 5.96
+    },
+    "sig_fusion_spring": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_fusion_spring",
+      "is_n": 637,
+      "is_exp": 0.774,
+      "oos_n": 393,
+      "oos_2atr": 69.2,
+      "oos_t4": 39.7,
+      "oos_rem_2atr": 44.5,
+      "oos_exp": 0.956,
+      "oos_pf": 3.59
+    },
+    "sig_master_tuned": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_master_tuned",
+      "is_n": 1494,
+      "is_exp": 0.987,
+      "oos_n": 939,
+      "oos_2atr": 75.8,
+      "oos_t4": 47.6,
+      "oos_rem_2atr": 53.7,
+      "oos_exp": 1.193,
+      "oos_pf": 5.04
+    }
+  },
+  "M15": {
+    "sig_cross0_sqz": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 14,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_cross0_sqz",
+      "is_n": 81,
+      "is_exp": 1.583,
+      "oos_n": 56,
+      "oos_2atr": 87.5,
+      "oos_t4": 73.2,
+      "oos_rem_2atr": 75.0,
+      "oos_exp": 2.04,
+      "oos_pf": 16.37
+    },
+    "sig_sqz_rel_fusion": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 14,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_sqz_rel_fusion",
+      "is_n": 186,
+      "is_exp": 1.244,
+      "oos_n": 118,
+      "oos_2atr": 75.4,
+      "oos_t4": 59.3,
+      "oos_rem_2atr": 61.0,
+      "oos_exp": 1.451,
+      "oos_pf": 6.11
+    },
+    "sig_fusion_hold3": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_fusion_hold3",
+      "is_n": 391,
+      "is_exp": 1.288,
+      "oos_n": 239,
+      "oos_2atr": 79.9,
+      "oos_t4": 56.9,
+      "oos_rem_2atr": 59.8,
+      "oos_exp": 1.507,
+      "oos_pf": 7.29
+    },
+    "sig_fusion_spring": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_fusion_spring",
+      "is_n": 178,
+      "is_exp": 1.108,
+      "oos_n": 122,
+      "oos_2atr": 73.8,
+      "oos_t4": 52.5,
+      "oos_rem_2atr": 50.0,
+      "oos_exp": 1.305,
+      "oos_pf": 5.34
+    },
+    "sig_master_tuned": {
+      "params": {
+        "fast": 8,
+        "slow": 21,
+        "sig": 5,
+        "sqz_len": 20,
+        "bb_mult": 2.0,
+        "kc_mult": 1.5
+      },
+      "signal": "sig_master_tuned",
+      "is_n": 418,
+      "is_exp": 1.209,
+      "oos_n": 255,
+      "oos_2atr": 77.6,
+      "oos_t4": 55.3,
+      "oos_rem_2atr": 57.6,
+      "oos_exp": 1.439,
+      "oos_pf": 6.49
+    }
+  }
+}

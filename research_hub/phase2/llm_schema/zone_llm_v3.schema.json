@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xauusd-zone-llm/payload/v3",
+  "title": "xauusd-zone-llm payload v3 (Zone-Only, bounce_2_atr aware)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "symbol",
+    "tf",
+    "as_of_utc",
+    "zone",
+    "pre_zone_score",
+    "live_touch",
+    "context"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "3.0"
+    },
+    "symbol": {
+      "type": "string",
+      "enum": [
+        "XAUUSDm"
+      ]
+    },
+    "tf": {
+      "type": "string",
+      "enum": [
+        "M5",
+        "M15",
+        "H1"
+      ]
+    },
+    "as_of_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "close time of the touch bar, UTC ISO-8601 (closed-bar only)"
+    },
+    "zone": {
+      "type": "object",
+      "required": [
+        "type",
+        "sub_type",
+        "low",
+        "high",
+        "width_atr",
+        "age_hours",
+        "mitigation_pct",
+        "status",
+        "bias",
+        "aligned"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "DEMAND",
+            "SUPPLY"
+          ]
+        },
+        "sub_type": {
+          "type": "string",
+          "enum": [
+            "FVG",
+            "ORDER_BLOCK"
+          ]
+        },
+        "low": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "width_atr": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3.0,
+          "description": "width / ATR at the touch bar (zone creation filters 0.15-1.8 of the origin-bar ATR, so the touch-bar ratio can sit slightly outside)"
+        },
+        "age_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mitigation_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "FRESH",
+            "TESTED",
+            "MITIGATED",
+            "WEAKENED"
+          ]
+        },
+        "bias": {
+          "type": "string",
+          "enum": [
+            "BULLISH",
+            "BEARISH",
+            "RANGING"
+          ]
+        },
+        "aligned": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pre_zone_score": {
+      "type": "object",
+      "required": [
+        "hgb_prob_2atr",
+        "hgb_prob_pctile",
+        "hgb_threshold_p80",
+        "band",
+        "dxy_sr_proj",
+        "mitigation_ok"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hgb_prob_2atr": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "P(bounce >= 2*ATR before invalidation) from the walk-forward HGB classifier"
+        },
+        "hgb_prob_pctile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "percentile of hgb_prob_2atr inside the model's OOS distribution"
+        },
+        "hgb_threshold_p80": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "top-20% cut-off learned on the training distribution"
+        },
+        "band": {
+          "type": "string",
+          "enum": [
+            "HIGH",
+            "MED",
+            "LOW"
+          ]
+        },
+        "dxy_sr_proj": {
+          "type": "object",
+          "required": [
+            "available",
+            "match",
+            "dist_atr",
+            "beta",
+            "corr"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "available": {
+              "type": "boolean",
+              "description": "false = DXYm not available for this timestamp (never fabricated)"
+            },
+            "match": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "DXY-derived S/R level falls inside the zone +/- 0.25*ATR"
+            },
+            "dist_atr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "beta": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "rolling XAU~DXY regression slope used for the projection"
+            },
+            "corr": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "mitigation_ok": {
+          "type": "boolean",
+          "description": "mitigation_pct <= 50 (Phase-1 M15 rule)"
+        }
+      }
+    },
+    "live_touch": {
+      "type": "object",
+      "required": [
+        "delta_surge",
+        "delta_flip2",
+        "delta_absorption",
+        "approach",
+        "bar_range_atr",
+        "approach_net3",
+        "sweep",
+        "reject_atr",
+        "trigger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "delta_surge": {
+          "type": "boolean"
+        },
+        "delta_flip2": {
+          "type": "boolean"
+        },
+        "delta_absorption": {
+          "type": "boolean"
+        },
+        "approach": {
+          "type": "string",
+          "enum": [
+            "SPIKE",
+            "CREEP",
+            "NORMAL"
+          ],
+          "description": "SPIKE = a bar >= 2xATR into the zone; CREEP = net 3-bar drift <= 0.5xATR"
+        },
+        "bar_range_atr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "approach_net3": {
+          "type": "number"
+        },
+        "sweep": {
+          "type": "boolean"
+        },
+        "reject_atr": {
+          "type": "number"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "FIRE",
+            "WAIT"
+          ],
+          "description": "FIRE = delta_surge AND approach != SPIKE"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "session_ny",
+        "vol_regime",
+        "atr",
+        "rel_atr",
+        "trend",
+        "ict"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "session_ny": {
+          "type": "string",
+          "enum": [
+            "ASIA",
+            "LONDON",
+            "NY",
+            "OFF"
+          ]
+        },
+        "vol_regime": {
+          "type": "string",
+          "enum": [
+            "HIGH",
+            "MID",
+            "LOW"
+          ]
+        },
+        "atr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rel_atr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "trend": {
+          "type": "integer",
+          "enum": [
+            -1,
+            0,
+            1
+          ]
+        },
+        "ict": {
+          "type": "object",
+          "required": [
+            "ob",
+            "ote",
+            "ifvg",
+            "wyckoff"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ob": {
+              "type": "boolean"
+            },
+            "ote": {
+              "type": "boolean"
+            },
+            "ifvg": {
+              "type": "boolean"
+            },
+            "wyckoff": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "object",
+      "description": "supervision only - never present in the live user payload",
+      "required": [
+        "verdict",
+        "note",
+        "bounce_2_atr",
+        "bounce_2r",
+        "mfe_atr",
+        "mfe_r",
+        "broke"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "STRONG",
+            "WATCH",
+            "WEAK"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "bounce_2_atr": {
+          "type": "boolean"
+        },
+        "bounce_2r": {
+          "type": "boolean"
+        },
+        "mfe_atr": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mfe_r": {
+          "type": "number",
+          "minimum": 0
+        },
+        "broke": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

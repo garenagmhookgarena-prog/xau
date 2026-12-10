@@ -1,0 +1,450 @@
+{
+  "available": true,
+  "tf": "M5",
+  "days": 7,
+  "window_utc": {
+    "start": "2026-11-27T19:55:00+00:00",
+    "end": "2026-12-04T19:55:00+00:00"
+  },
+  "window_bars": 1380,
+  "tail_bars_unscored": 48,
+  "data_health": {
+    "trading_days": 6,
+    "avg_bars_per_trading_day": 230.0,
+    "previous_window_bars": 1324,
+    "bars_vs_previous_pct": 104.2,
+    "note": "forex is closed on weekends, so a 7-calendar-day window holds ~5 trading days"
+  },
+  "zones": {
+    "n": 234,
+    "bounce_1r": {
+      "n": 234,
+      "k": 147,
+      "pct": 62.8,
+      "ci_lo": 56.5,
+      "ci_hi": 68.8
+    },
+    "bounce_2r": {
+      "n": 234,
+      "k": 115,
+      "pct": 49.1,
+      "ci_lo": 42.8,
+      "ci_hi": 55.5
+    },
+    "bounce_2_atr": {
+      "n": 234,
+      "k": 83,
+      "pct": 35.5,
+      "ci_lo": 29.6,
+      "ci_hi": 41.8
+    },
+    "broke": {
+      "n": 234,
+      "k": 154,
+      "pct": 65.8,
+      "ci_lo": 59.5,
+      "ci_hi": 71.6
+    },
+    "score_mean": 35.4,
+    "top20": {
+      "n": 51,
+      "bounce_2_atr": {
+        "n": 51,
+        "k": 20,
+        "pct": 39.2,
+        "ci_lo": 27.0,
+        "ci_hi": 52.9
+      }
+    },
+    "rest": {
+      "n": 183,
+      "bounce_2_atr": {
+        "n": 183,
+        "k": 63,
+        "pct": 34.4,
+        "ci_lo": 27.9,
+        "ci_hi": 41.6
+      }
+    },
+    "top20_lift": {
+      "diff_pp": 4.8,
+      "z": 0.62,
+      "p_value": 0.5332,
+      "ci_lo": -10.3,
+      "ci_hi": 19.9
+    },
+    "by_day": {
+      "2026-11-29": {
+        "n": 11,
+        "bounce_2_atr": {
+          "n": 11,
+          "k": 3,
+          "pct": 27.3,
+          "ci_lo": 9.7,
+          "ci_hi": 56.6
+        }
+      },
+      "2026-11-30": {
+        "n": 56,
+        "bounce_2_atr": {
+          "n": 56,
+          "k": 19,
+          "pct": 33.9,
+          "ci_lo": 22.9,
+          "ci_hi": 47.0
+        }
+      },
+      "2026-12-01": {
+        "n": 51,
+        "bounce_2_atr": {
+          "n": 51,
+          "k": 22,
+          "pct": 43.1,
+          "ci_lo": 30.5,
+          "ci_hi": 56.7
+        }
+      },
+      "2026-12-02": {
+        "n": 53,
+        "bounce_2_atr": {
+          "n": 53,
+          "k": 20,
+          "pct": 37.7,
+          "ci_lo": 25.9,
+          "ci_hi": 51.2
+        }
+      },
+      "2026-12-03": {
+        "n": 35,
+        "bounce_2_atr": {
+          "n": 35,
+          "k": 12,
+          "pct": 34.3,
+          "ci_lo": 20.8,
+          "ci_hi": 50.8
+        }
+      },
+      "2026-12-04": {
+        "n": 28,
+        "bounce_2_atr": {
+          "n": 28,
+          "k": 7,
+          "pct": 25.0,
+          "ci_lo": 12.7,
+          "ci_hi": 43.4
+        }
+      }
+    },
+    "by_type": {
+      "SUPPLY": {
+        "n": 116,
+        "bounce_2_atr": {
+          "n": 116,
+          "k": 41,
+          "pct": 35.3,
+          "ci_lo": 27.2,
+          "ci_hi": 44.4
+        }
+      },
+      "DEMAND": {
+        "n": 118,
+        "bounce_2_atr": {
+          "n": 118,
+          "k": 42,
+          "pct": 35.6,
+          "ci_lo": 27.5,
+          "ci_hi": 44.6
+        }
+      }
+    },
+    "by_session": {
+      "NY": {
+        "n": 66,
+        "bounce_2_atr": {
+          "n": 66,
+          "k": 24,
+          "pct": 36.4,
+          "ci_lo": 25.8,
+          "ci_hi": 48.4
+        }
+      },
+      "OFF": {
+        "n": 8,
+        "bounce_2_atr": {
+          "n": 8,
+          "k": 4,
+          "pct": 50.0,
+          "ci_lo": 21.5,
+          "ci_hi": 78.5
+        }
+      },
+      "ASIA": {
+        "n": 104,
+        "bounce_2_atr": {
+          "n": 104,
+          "k": 39,
+          "pct": 37.5,
+          "ci_lo": 28.8,
+          "ci_hi": 47.1
+        }
+      },
+      "LONDON": {
+        "n": 56,
+        "bounce_2_atr": {
+          "n": 56,
+          "k": 16,
+          "pct": 28.6,
+          "ci_lo": 18.4,
+          "ci_hi": 41.5
+        }
+      }
+    },
+    "by_grade": {
+      "EXCLUDED": {
+        "n": 229,
+        "bounce_2_atr": {
+          "n": 229,
+          "k": 80,
+          "pct": 34.9,
+          "ci_lo": 29.1,
+          "ci_hi": 41.3
+        }
+      },
+      "C": {
+        "n": 5,
+        "bounce_2_atr": {
+          "n": 5,
+          "k": 3,
+          "pct": 60.0,
+          "ci_lo": 23.1,
+          "ci_hi": 88.2
+        }
+      }
+    }
+  },
+  "previous_window": {
+    "n": 201,
+    "bounce_1r": {
+      "n": 201,
+      "k": 129,
+      "pct": 64.2,
+      "ci_lo": 57.3,
+      "ci_hi": 70.5
+    },
+    "bounce_2r": {
+      "n": 201,
+      "k": 100,
+      "pct": 49.8,
+      "ci_lo": 42.9,
+      "ci_hi": 56.6
+    },
+    "bounce_2_atr": {
+      "n": 201,
+      "k": 77,
+      "pct": 38.3,
+      "ci_lo": 31.9,
+      "ci_hi": 45.2
+    },
+    "broke": {
+      "n": 201,
+      "k": 124,
+      "pct": 61.7,
+      "ci_lo": 54.8,
+      "ci_hi": 68.1
+    },
+    "score_mean": 34.3,
+    "top20": {
+      "n": 43,
+      "bounce_2_atr": {
+        "n": 43,
+        "k": 16,
+        "pct": 37.2,
+        "ci_lo": 24.4,
+        "ci_hi": 52.1
+      }
+    },
+    "rest": {
+      "n": 158,
+      "bounce_2_atr": {
+        "n": 158,
+        "k": 61,
+        "pct": 38.6,
+        "ci_lo": 31.4,
+        "ci_hi": 46.4
+      }
+    },
+    "top20_lift": {
+      "diff_pp": -1.4,
+      "z": -0.17,
+      "p_value": 0.8666,
+      "ci_lo": -17.7,
+      "ci_hi": 14.9
+    },
+    "by_day": {
+      "2026-11-22": {
+        "n": 4,
+        "bounce_2_atr": {
+          "n": 4,
+          "k": 1,
+          "pct": 25.0,
+          "ci_lo": 4.6,
+          "ci_hi": 69.9
+        }
+      },
+      "2026-11-23": {
+        "n": 49,
+        "bounce_2_atr": {
+          "n": 49,
+          "k": 19,
+          "pct": 38.8,
+          "ci_lo": 26.4,
+          "ci_hi": 52.8
+        }
+      },
+      "2026-11-24": {
+        "n": 40,
+        "bounce_2_atr": {
+          "n": 40,
+          "k": 17,
+          "pct": 42.5,
+          "ci_lo": 28.5,
+          "ci_hi": 57.8
+        }
+      },
+      "2026-11-25": {
+        "n": 37,
+        "bounce_2_atr": {
+          "n": 37,
+          "k": 14,
+          "pct": 37.8,
+          "ci_lo": 24.1,
+          "ci_hi": 53.9
+        }
+      },
+      "2026-11-26": {
+        "n": 35,
+        "bounce_2_atr": {
+          "n": 35,
+          "k": 13,
+          "pct": 37.1,
+          "ci_lo": 23.2,
+          "ci_hi": 53.7
+        }
+      },
+      "2026-11-27": {
+        "n": 36,
+        "bounce_2_atr": {
+          "n": 36,
+          "k": 13,
+          "pct": 36.1,
+          "ci_lo": 22.5,
+          "ci_hi": 52.4
+        }
+      }
+    },
+    "by_type": {
+      "SUPPLY": {
+        "n": 98,
+        "bounce_2_atr": {
+          "n": 98,
+          "k": 39,
+          "pct": 39.8,
+          "ci_lo": 30.7,
+          "ci_hi": 49.7
+        }
+      },
+      "DEMAND": {
+        "n": 103,
+        "bounce_2_atr": {
+          "n": 103,
+          "k": 38,
+          "pct": 36.9,
+          "ci_lo": 28.2,
+          "ci_hi": 46.5
+        }
+      }
+    },
+    "by_session": {
+      "OFF": {
+        "n": 6,
+        "bounce_2_atr": {
+          "n": 6,
+          "k": 2,
+          "pct": 33.3,
+          "ci_lo": 9.7,
+          "ci_hi": 70.0
+        }
+      },
+      "ASIA": {
+        "n": 96,
+        "bounce_2_atr": {
+          "n": 96,
+          "k": 38,
+          "pct": 39.6,
+          "ci_lo": 30.4,
+          "ci_hi": 49.6
+        }
+      },
+      "LONDON": {
+        "n": 53,
+        "bounce_2_atr": {
+          "n": 53,
+          "k": 19,
+          "pct": 35.8,
+          "ci_lo": 24.3,
+          "ci_hi": 49.3
+        }
+      },
+      "NY": {
+        "n": 46,
+        "bounce_2_atr": {
+          "n": 46,
+          "k": 18,
+          "pct": 39.1,
+          "ci_lo": 26.4,
+          "ci_hi": 53.5
+        }
+      }
+    },
+    "by_grade": {
+      "EXCLUDED": {
+        "n": 197,
+        "bounce_2_atr": {
+          "n": 197,
+          "k": 76,
+          "pct": 38.6,
+          "ci_lo": 32.1,
+          "ci_hi": 45.5
+        }
+      },
+      "B": {
+        "n": 2,
+        "bounce_2_atr": {
+          "n": 2,
+          "k": 1,
+          "pct": 50.0,
+          "ci_lo": 9.5,
+          "ci_hi": 90.5
+        }
+      },
+      "C": {
+        "n": 2,
+        "bounce_2_atr": {
+          "n": 2,
+          "k": 0,
+          "pct": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 65.8
+        }
+      }
+    }
+  },
+  "drift_vs_previous": {
+    "diff_pp": -2.8,
+    "z": -0.61,
+    "p_value": 0.5408,
+    "ci_lo": -11.9,
+    "ci_hi": 6.3
+  },
+  "rule": "closed-bar causal zones; only first touch per zone; outcome horizon fully inside data; grade = production adaptive score (A+>=90, A>=80, B>=65, C<65)"
+}

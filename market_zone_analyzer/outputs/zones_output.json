@@ -1,0 +1,681 @@
+{
+  "symbol": "XAUUSDm",
+  "analysis_time": "2026-12-05T14:03:46Z",
+  "market_structure": "H4:BULLISH | H1:BULLISH",
+  "trend": {
+    "regime": "UPTREND",
+    "summary": "UPTREND (H4:BULLISH | H1:BULLISH | M15:BULLISH | M5:BULLISH)",
+    "by_tf": {
+      "H4": {
+        "direction": "BULLISH",
+        "score": 6,
+        "ema20": 3684.56,
+        "ema50": 3666.94,
+        "ema200": 3829.06
+      },
+      "H1": {
+        "direction": "BULLISH",
+        "score": 6,
+        "ema20": 3722.4,
+        "ema50": 3698.56,
+        "ema200": 3670.13
+      },
+      "M15": {
+        "direction": "BULLISH",
+        "score": 6,
+        "ema20": 3770.42,
+        "ema50": 3738.51,
+        "ema200": 3699.75
+      },
+      "M5": {
+        "direction": "BULLISH",
+        "score": 6,
+        "ema20": 3786.14,
+        "ema50": 3776.07,
+        "ema200": 3730.69
+      }
+    },
+    "recent_candles": [
+      {
+        "o": 3783.48,
+        "h": 3785.41,
+        "l": 3780.41,
+        "c": 3780.99,
+        "v": 973
+      },
+      {
+        "o": 3781.03,
+        "h": 3785.25,
+        "l": 3780.76,
+        "c": 3783.87,
+        "v": 847
+      },
+      {
+        "o": 3783.84,
+        "h": 3785.3,
+        "l": 3782.84,
+        "c": 3784.4,
+        "v": 653
+      },
+      {
+        "o": 3784.29,
+        "h": 3785.52,
+        "l": 3783.82,
+        "c": 3785.02,
+        "v": 698
+      },
+      {
+        "o": 3784.99,
+        "h": 3786.93,
+        "l": 3783.28,
+        "c": 3783.65,
+        "v": 719
+      },
+      {
+        "o": 3783.87,
+        "h": 3788.63,
+        "l": 3783.78,
+        "c": 3788.63,
+        "v": 670
+      },
+      {
+        "o": 3788.58,
+        "h": 3792.68,
+        "l": 3788.27,
+        "c": 3789.83,
+        "v": 1065
+      },
+      {
+        "o": 3789.88,
+        "h": 3792.52,
+        "l": 3788.92,
+        "c": 3789.99,
+        "v": 731
+      },
+      {
+        "o": 3789.98,
+        "h": 3794.37,
+        "l": 3788.53,
+        "c": 3790.57,
+        "v": 1950
+      },
+      {
+        "o": 3790.51,
+        "h": 3795.89,
+        "l": 3790.39,
+        "c": 3795.02,
+        "v": 1248
+      }
+    ]
+  },
+  "last_close": 3795.021,
+  "volume_source_note": "Tick Volume Proxy (MT5 CFD real Bid/Ask volume unavailable)",
+  "intermarket": {
+    "symbol": "DXYm",
+    "available": true,
+    "timeframes": {
+      "H1": {
+        "bars": 1434,
+        "correlations": {
+          "corr_20": -0.587,
+          "corr_50": -0.432,
+          "corr_100": -0.328
+        },
+        "corr_now": -0.587,
+        "smt": {
+          "type": "SMT_BULLISH_XAU",
+          "bias": "BULLISH_XAU",
+          "note": "XAU higher high + DXYm lower high (dollar weakness divergence)"
+        },
+        "sr_alignment": {
+          "alignment": "DXY_MID_RANGE",
+          "xau_bias_support": "NEUTRAL",
+          "position_pct": 45.2
+        }
+      },
+      "M15": {
+        "bars": 1901,
+        "correlations": {
+          "corr_20": -0.28,
+          "corr_50": -0.801,
+          "corr_100": -0.678
+        },
+        "corr_now": -0.28,
+        "smt": {
+          "type": null,
+          "bias": "NEUTRAL",
+          "note": "no SMT divergence in lookback"
+        },
+        "sr_alignment": {
+          "alignment": "DXY_MID_RANGE",
+          "xau_bias_support": "NEUTRAL",
+          "position_pct": 46.1
+        }
+      },
+      "M5": {
+        "bars": 2826,
+        "correlations": {
+          "corr_20": -0.151,
+          "corr_50": -0.277,
+          "corr_100": -0.217
+        },
+        "corr_now": -0.151,
+        "smt": {
+          "type": null,
+          "bias": "NEUTRAL",
+          "note": "no SMT divergence in lookback"
+        },
+        "sr_alignment": {
+          "alignment": "DXY_NEAR_RESISTANCE",
+          "xau_bias_support": "BEARISH_XAU",
+          "position_pct": 95.2
+        }
+      }
+    },
+    "primary_tf": "H1"
+  },
+  "liquidity_wall": {
+    "source": "TICK_VOLUME_PROXY",
+    "is_proxy": true,
+    "disclosure": "Liquidity Walls derived from MT5 tick-volume profile (NOT real exchange OI).",
+    "by_timeframe": {
+      "H4": {
+        "source": "TICK_VOLUME_PROXY",
+        "is_proxy": true,
+        "walls": [
+          {
+            "price": 4138.112,
+            "bin_low": 4128.087,
+            "bin_high": 4148.137,
+            "volume": 1274228.0,
+            "strength": 3.11,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 4178.211,
+            "bin_low": 4168.186,
+            "bin_high": 4188.236,
+            "volume": 1138117.0,
+            "strength": 2.77,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 4118.063,
+            "bin_low": 4108.038,
+            "bin_high": 4128.087,
+            "volume": 991581.0,
+            "strength": 2.42,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 4158.162,
+            "bin_low": 4148.137,
+            "bin_high": 4168.186,
+            "volume": 887967.0,
+            "strength": 2.16,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3636.874,
+            "bin_low": 3626.849,
+            "bin_high": 3646.899,
+            "volume": 862019.0,
+            "strength": 2.1,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 4017.815,
+            "bin_low": 4007.79,
+            "bin_high": 4027.84,
+            "volume": 801722.0,
+            "strength": 1.95,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3877.468,
+            "bin_low": 3867.444,
+            "bin_high": 3887.493,
+            "volume": 742161.0,
+            "strength": 1.81,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          }
+        ]
+      },
+      "H1": {
+        "source": "TICK_VOLUME_PROXY",
+        "is_proxy": true,
+        "walls": [
+          {
+            "price": 3645.534,
+            "bin_low": 3639.914,
+            "bin_high": 3651.153,
+            "volume": 474818.0,
+            "strength": 3.03,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3668.013,
+            "bin_low": 3662.393,
+            "bin_high": 3673.633,
+            "volume": 466158.0,
+            "strength": 2.98,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3656.773,
+            "bin_low": 3651.153,
+            "bin_high": 3662.393,
+            "volume": 424410.0,
+            "strength": 2.71,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3566.854,
+            "bin_low": 3561.234,
+            "bin_high": 3572.474,
+            "volume": 374503.0,
+            "strength": 2.39,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3555.614,
+            "bin_low": 3549.994,
+            "bin_high": 3561.234,
+            "volume": 329121.0,
+            "strength": 2.1,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3623.054,
+            "bin_low": 3617.434,
+            "bin_high": 3628.674,
+            "volume": 319456.0,
+            "strength": 2.04,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [
+              {
+                "id": "D008",
+                "type": "DEMAND",
+                "timeframe": "H1"
+              }
+            ],
+            "overlap_count": 1
+          },
+          {
+            "price": 3544.374,
+            "bin_low": 3538.754,
+            "bin_high": 3549.994,
+            "volume": 315914.0,
+            "strength": 2.02,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          }
+        ]
+      },
+      "M15": {
+        "source": "TICK_VOLUME_PROXY",
+        "is_proxy": true,
+        "walls": [
+          {
+            "price": 3651.154,
+            "bin_low": 3648.379,
+            "bin_high": 3653.929,
+            "volume": 102902.0,
+            "strength": 2.98,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3762.153,
+            "bin_low": 3759.378,
+            "bin_high": 3764.928,
+            "volume": 69791.0,
+            "strength": 2.02,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [
+              {
+                "id": "D019",
+                "type": "DEMAND",
+                "timeframe": "M15"
+              }
+            ],
+            "overlap_count": 1
+          },
+          {
+            "price": 3645.604,
+            "bin_low": 3642.829,
+            "bin_high": 3648.379,
+            "volume": 69430.0,
+            "strength": 2.01,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3751.053,
+            "bin_low": 3748.278,
+            "bin_high": 3753.828,
+            "volume": 69110.0,
+            "strength": 2.0,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3640.054,
+            "bin_low": 3637.279,
+            "bin_high": 3642.829,
+            "volume": 68145.0,
+            "strength": 1.98,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3756.603,
+            "bin_low": 3753.828,
+            "bin_high": 3759.378,
+            "volume": 66576.0,
+            "strength": 1.93,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3662.254,
+            "bin_low": 3659.479,
+            "bin_high": 3665.029,
+            "volume": 63752.0,
+            "strength": 1.85,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          }
+        ]
+      },
+      "M5": {
+        "source": "TICK_VOLUME_PROXY",
+        "is_proxy": true,
+        "walls": [
+          {
+            "price": 3711.104,
+            "bin_low": 3709.036,
+            "bin_high": 3713.172,
+            "volume": 34302.0,
+            "strength": 2.83,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3706.968,
+            "bin_low": 3704.9,
+            "bin_high": 3709.036,
+            "volume": 29915.0,
+            "strength": 2.47,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3727.648,
+            "bin_low": 3725.58,
+            "bin_high": 3729.716,
+            "volume": 29186.0,
+            "strength": 2.41,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3735.92,
+            "bin_low": 3733.852,
+            "bin_high": 3737.988,
+            "volume": 24314.0,
+            "strength": 2.01,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3640.792,
+            "bin_low": 3638.724,
+            "bin_high": 3642.86,
+            "volume": 24264.0,
+            "strength": 2.0,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3723.512,
+            "bin_low": 3721.444,
+            "bin_high": 3725.58,
+            "volume": 24097.0,
+            "strength": 1.99,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          },
+          {
+            "price": 3785.552,
+            "bin_low": 3783.484,
+            "bin_high": 3787.62,
+            "volume": 23078.0,
+            "strength": 1.91,
+            "source": "TICK_VOLUME_PROXY",
+            "is_proxy": true,
+            "overlaps_zones": [],
+            "overlap_count": 0
+          }
+        ]
+      }
+    }
+  },
+  "adaptive": {
+    "active": true
+  },
+  "zones": [
+    {
+      "id": "D008",
+      "type": "DEMAND",
+      "high": 3622.168,
+      "low": 3613.782,
+      "midpoint": 3617.975,
+      "timeframe": "H1",
+      "score": 96.0,
+      "grade": "A+",
+      "status": "TESTED",
+      "high_bounce": true,
+      "kill_zone": true,
+      "evidence": [
+        "DISPLACEMENT",
+        "FVG",
+        "MITIGATION",
+        "MSS",
+        "MTF_H4,M15",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "supporting_algorithms": [
+        "ICT_SMC",
+        "MULTI_TIMEFRAME",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "confidence": "HIGH"
+    },
+    {
+      "id": "D019",
+      "type": "DEMAND",
+      "high": 3768.112,
+      "low": 3763.126,
+      "midpoint": 3765.619,
+      "timeframe": "M15",
+      "score": 84.0,
+      "grade": "A",
+      "status": "FRESH",
+      "high_bounce": true,
+      "kill_zone": false,
+      "evidence": [
+        "DISPLACEMENT",
+        "FVG",
+        "MSS",
+        "MTF_H1,M5",
+        "ORDER_FLOW",
+        "PIVOT_RES",
+        "VOLUME_PROFILE"
+      ],
+      "supporting_algorithms": [
+        "DYNAMIC_SR",
+        "ICT_SMC",
+        "MULTI_TIMEFRAME",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "D005",
+      "type": "DEMAND",
+      "high": 3534.739,
+      "low": 3526.239,
+      "midpoint": 3530.489,
+      "timeframe": "H1",
+      "score": 80.0,
+      "grade": "A",
+      "status": "FRESH",
+      "high_bounce": true,
+      "kill_zone": false,
+      "evidence": [
+        "DISPLACEMENT",
+        "FVG",
+        "MITIGATION",
+        "MTF_H4",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "supporting_algorithms": [
+        "ICT_SMC",
+        "MULTI_TIMEFRAME",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "confidence": "HIGH"
+    },
+    {
+      "id": "D024",
+      "type": "DEMAND",
+      "high": 3743.06,
+      "low": 3739.56,
+      "midpoint": 3741.31,
+      "timeframe": "M5",
+      "score": 73.0,
+      "grade": "B",
+      "status": "FRESH",
+      "high_bounce": true,
+      "kill_zone": true,
+      "evidence": [
+        "DISPLACEMENT",
+        "FVG",
+        "MTF_H1,M15",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "supporting_algorithms": [
+        "ICT_SMC",
+        "MULTI_TIMEFRAME",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "id": "S001",
+      "type": "SUPPLY",
+      "high": 4063.052,
+      "low": 4051.052,
+      "midpoint": 4057.052,
+      "timeframe": "H4",
+      "score": 65.6,
+      "grade": "C",
+      "status": "WEAKENED",
+      "high_bounce": false,
+      "kill_zone": true,
+      "evidence": [
+        "DISPLACEMENT",
+        "FVG",
+        "IFVG",
+        "MITIGATION",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "supporting_algorithms": [
+        "ICT_SMC",
+        "ORDER_FLOW",
+        "VOLUME_PROFILE"
+      ],
+      "confidence": "HIGH"
+    }
+  ],
+  "llm_analysis": {
+    "model": "qwen3.5:4b",
+    "status": "ERROR: HTTP Error 404: Not Found",
+    "bias": "NEUTRAL",
+    "summary": "",
+    "reply": ""
+  }
+}

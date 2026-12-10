@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "adaptive_active": true,
+  "baseline_anchor": {
+    "weight": 1.0,
+    "description": "Baseline 10-pillar score is always kept; adaptive adds a bounded adjustment."
+  },
+  "features": {
+    "delta_flip2_surge": {
+      "weight": 3.0,
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "description": "+1 aligned DeltaFlip2/Surge, -1 opposing"
+    },
+    "zone_depth": {
+      "weight": 2.0,
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "description": "+1 touch in favourable 25% of zone, -1 penetrated"
+    },
+    "session_kill_zone": {
+      "weight": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "+1 London/NY kill zone"
+    },
+    "liquidity_wall_overlap": {
+      "weight": 2.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "description": "+1 zone overlaps a liquidity wall"
+    },
+    "dxy_alignment": {
+      "weight": 2.0,
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "description": "+1 DXYm supports zone side, -1 opposes"
+    }
+  },
+  "benchmark": {
+    "run_at": "2026-12-05T13:59:12.586001+00:00",
+    "data_source": "MT5_LIVE",
+    "folds": 4,
+    "n_zones": 1328,
+    "baseline_oos_spearman": 0.0702,
+    "adaptive_oos_spearman": 0.1027,
+    "adaptive_wins": true,
+    "delta_method": "TICK_RULE",
+    "dxy_available": true,
+    "verdict": "ADAPTIVE_WINS_OOS"
+  },
+  "note": "Adaptive formula is applied ONLY when adaptive_active is true, and only after the walk-forward benchmark beat baseline on real Out-of-Sample data. Features are Zone-Only context (no Entry/SL/TP/RR)."
+}

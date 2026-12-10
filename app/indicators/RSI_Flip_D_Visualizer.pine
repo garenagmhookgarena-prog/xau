@@ -1,0 +1,70 @@
+//@version=5
+indicator("RSI Flip (D) Visualizer [Wyckoff / AMD]", shorttitle="RSI_Flip_D", overlay=false)
+
+// ============================================================================
+// Visualizes how M (Spring/UTAD/Div) -> D (RSI Flip) works:
+//   - M Setup: 12-bar Spring/UTAD or RSI(14) Divergence
+//   - D (RSI Flip) within 1..3 bars after M:
+//       BUY  (D ▲): RSI rises >= +5.0 pts OR crosses >= 50
+//       SELL (D ▼): RSI drops >= -5.0 pts OR crosses <= 50
+// ============================================================================
+
+rsiLen = input.int(14, "RSI Length", minval=1)
+flipPts = input.float(5.0, "RSI Flip Points", minval=1.0, step=0.5)
+winBars = input.int(3, "Confirm Window (Bars after M)", minval=1, maxval=5)
+
+rsi14 = ta.rsi(close, rsiLen)
+barRng = math.max(high - low, syminfo.mintick)
+
+// M Setup: Spring / UTAD (12-bar sweep & reclaim) or RSI Divergence
+swLow12 = ta.lowest(low, 12)[1]
+swHigh12 = ta.highest(high, 12)[1]
+springM = low < swLow12 and close >= swLow12 and (close > open or (math.min(open, close) - low) >= 0.35 * barRng)
+utadM = high > swHigh12 and close <= swHigh12 and (close < open or (high - math.max(open, close)) >= 0.35 * barRng)
+
+prevLow24 = ta.lowest(low, 22)[3]
+prevRsiLow = ta.lowest(rsi14, 22)[3]
+divBullM = low <= prevLow24 + 0.15 * ta.atr(14) and rsi14 >= prevRsiLow + 2.0 and prevRsiLow <= 45.0
+
+prevHigh24 = ta.highest(high, 22)[3]
+prevRsiHigh = ta.highest(rsi14, 22)[3]
+divBearM = high >= prevHigh24 - 0.15 * ta.atr(14) and rsi14 <= prevRsiHigh - 2.0 and prevRsiHigh >= 55.0
+
+mBull = springM or divBullM
+mBear = utadM or divBearM
+
+var int lastMBullBar = -999
+var float lastMBullRsi = 50.0
+var int lastMBearBar = -999
+var float lastMBearRsi = 50.0
+
+if mBull
+    lastMBullBar := bar_index
+    lastMBullRsi := rsi14
+if mBear
+    lastMBearBar := bar_index
+    lastMBearRsi := rsi14
+
+// D: RSI Flip within 1..winBars after M
+dFlipBull = (bar_index - lastMBullBar >= 1) and (bar_index - lastMBullBar <= winBars) and ((rsi14 - lastMBullRsi >= flipPts) or (lastMBullRsi < 50.0 and rsi14 >= 50.0))
+dFlipBear = (bar_index - lastMBearBar >= 1) and (bar_index - lastMBearBar <= winBars) and ((lastMBearRsi - rsi14 >= flipPts) or (lastMBearRsi > 50.0 and rsi14 <= 50.0))
+
+// Reset after firing so each M triggers once
+if dFlipBull
+    lastMBullBar := -999
+if dFlipBear
+    lastMBearBar := -999
+
+// Plot RSI(14) & Levels
+hline(70, "OB 70", color=color.new(#f23645, 60), linestyle=hline.style_dashed)
+hline(50, "Mid 50", color=color.new(color.gray, 40), linestyle=hline.style_dashed)
+hline(30, "OS 30", color=color.new(#089981, 60), linestyle=hline.style_dashed)
+
+plot(rsi14, "RSI(14)", color=rsi14 >= 50 ? #089981 : #f23645, linewidth=2)
+
+// Plot M (Setup) & D (RSI Flip)
+plotshape(mBull ? rsi14 : na, title="M Bull", style=shape.circle, location=location.absolute, color=color.new(#089981, 30), size=size.tiny, text="M", textcolor=#089981)
+plotshape(mBear ? rsi14 : na, title="M Bear", style=shape.circle, location=location.absolute, color=color.new(#f23645, 30), size=size.tiny, text="M", textcolor=#f23645)
+
+plotshape(dFlipBull ? rsi14 : na, title="D: RSI Flip BUY", style=shape.triangleup, location=location.absolute, color=#089981, size=size.small, text="D", textcolor=#089981)
+plotshape(dFlipBear ? rsi14 : na, title="D: RSI Flip SELL", style=shape.triangledown, location=location.absolute, color=#f23645, size=size.small, text="D", textcolor=#f23645)

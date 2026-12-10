@@ -1,0 +1,695 @@
+2026-12-02 12:31:11,074 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 12:31:11,077 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 12:31:11,082 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 12:31:11,084 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 12:31:11,304 [INFO] mza.analyzer: Analyzed XAUUSDm: 7 recommended zones (score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 12:33:42,582 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 12:33:42,584 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 12:33:42,588 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 12:33:42,591 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:17:58,137 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:17:58,140 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:17:58,143 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:17:58,145 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:18:08,260 [INFO] mza.analyzer: Analyzed XAUUSDm: 7 zones (DEMAND=2, SUPPLY=5, score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 13:19:47,201 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:19:47,204 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:19:47,206 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:19:47,209 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:19:58,800 [INFO] mza.unsloth: Dataset ready: train=656 (DEMAND=328, SUPPLY=328), test=163
+2026-12-02 13:19:58,811 [INFO] mza.unsloth: Loading Qwen3.5-0.8B in 4-bit via Unsloth...
+2026-12-02 13:21:12,685 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:21:12,689 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:21:12,691 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:21:12,693 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:21:24,002 [INFO] mza.unsloth: Dataset ready: train=656 (DEMAND=328, SUPPLY=328), test=163
+2026-12-02 13:21:24,015 [INFO] mza.unsloth: Loading Qwen3.5-0.8B in 4-bit via Unsloth...
+2026-12-02 13:24:31,465 [INFO] mza.unsloth: Unsloth training complete! Loss=0.6294, Peak VRAM=2.789 GB
+2026-12-02 13:29:27,469 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:29:27,472 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:29:27,474 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:29:27,477 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:29:29,505 [INFO] mza.analyzer: Analyzed XAUUSDm: 7 zones (DEMAND=2, SUPPLY=5, score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 13:40:44,058 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:40:44,061 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:40:44,064 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:40:44,066 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:40:49,326 [INFO] mza.analyzer: Analyzed XAUUSDm: 7 zones (DEMAND=2, SUPPLY=5, score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 13:51:46,103 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:51:46,106 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:51:46,109 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:51:46,111 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:51:56,096 [INFO] mza.analyzer: Analyzed XAUUSDm: 14 zones (DEMAND=6, SUPPLY=8, score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 13:58:29,038 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 13:58:29,041 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 13:58:29,043 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 13:58:29,047 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 13:58:37,606 [INFO] mza.analyzer: Analyzed XAUUSDm: 8 zones (DEMAND=4, SUPPLY=4, score >= 60), structure=H4:BULLISH | H1:BEARISH
+2026-12-02 15:25:47,864 [INFO] mza.footprint_ui: Order Flow Footprint Dashboard running at http://127.0.0.1:8766
+2026-12-02 15:34:07,193 [INFO] mza.app: Standalone App running at http://127.0.0.1:8767
+2026-12-02 15:34:07,194 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 15:34:07,198 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 15:34:07,200 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 15:34:07,203 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:09:29,901 [INFO] mza.app: Standalone App running at http://127.0.0.1:8765
+2026-12-02 16:09:29,904 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:09:29,907 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:09:29,909 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:09:29,911 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:38:14,334 [INFO] mza.app: Standalone App running at http://127.0.0.1:8765
+2026-12-02 16:38:14,338 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:38:14,340 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:38:14,342 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:38:14,344 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:38:23,602 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:38:23,603 [INFO] mza.app: Command received: ⫹
+2026-12-02 16:38:55,017 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:38:55,020 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:38:55,023 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:38:55,025 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:38:58,793 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:39:28,824 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:39:28,826 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:39:28,829 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:39:28,831 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:39:32,579 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:40:02,607 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:40:02,610 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:40:02,613 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:40:02,616 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:40:06,738 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:40:36,768 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:40:36,771 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:40:36,774 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:40:36,777 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:40:40,652 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:41:10,682 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:41:10,684 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:41:10,686 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:41:10,688 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:41:14,193 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:41:44,222 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:41:44,225 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:41:44,227 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:41:44,229 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:41:47,718 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:42:17,746 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:42:17,749 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:42:17,752 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:42:17,756 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:42:21,404 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:42:51,432 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:42:51,435 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:42:51,438 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:42:51,441 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:42:55,060 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:43:25,109 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:43:25,111 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:43:25,113 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:43:25,116 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:43:28,597 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:43:58,627 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:43:58,630 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:43:58,632 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:43:58,635 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:44:02,233 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:44:32,264 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:44:32,267 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:44:32,269 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:44:32,272 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:44:35,926 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:45:05,955 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:45:05,958 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:45:05,960 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:45:05,962 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:45:09,963 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:45:39,992 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:45:39,995 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:45:39,998 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:45:40,000 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:45:43,803 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:46:13,833 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:46:13,836 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:46:13,838 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:46:13,840 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 16:46:17,517 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 16:46:47,548 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 16:46:47,551 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 16:46:47,554 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 16:46:47,557 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 17:14:43,171 [INFO] mza.app: Standalone App running at http://127.0.0.1:8765
+2026-12-02 17:14:43,173 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 17:14:43,175 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 17:14:43,178 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 17:14:43,180 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 17:14:46,843 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 20:57:56,447 [INFO] mza.app: Standalone App running at http://127.0.0.1:8765
+2026-12-02 20:57:56,448 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 20:57:56,452 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 20:57:56,454 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 20:57:56,457 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 20:57:59,845 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 20:58:29,877 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 20:58:29,880 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 20:58:29,882 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 20:58:29,885 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 20:58:33,040 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 20:59:03,661 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 20:59:03,664 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 20:59:03,668 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 20:59:03,670 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 20:59:06,755 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 20:59:36,789 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 20:59:36,793 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 20:59:36,796 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 20:59:36,799 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 20:59:39,952 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:00:09,984 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:00:09,987 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:00:09,990 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:00:09,992 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:00:13,443 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:00:43,506 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:00:43,509 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:00:43,511 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:00:43,514 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:00:46,807 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:01:16,838 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:01:16,840 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:01:16,843 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:01:16,845 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:01:19,952 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:01:50,206 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:01:50,208 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:01:50,211 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:01:50,213 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:01:53,399 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:02:23,566 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:02:23,570 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:02:23,573 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:02:23,575 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:02:26,708 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:02:56,736 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:02:56,739 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:02:56,741 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:02:56,744 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:02:59,913 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:03:30,003 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:03:30,005 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:03:30,007 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:03:30,009 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:03:33,025 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:04:03,054 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:04:03,056 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:04:03,059 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:04:03,061 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:04:06,546 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:04:36,590 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:04:36,593 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:04:36,595 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:04:36,598 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:04:39,679 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:05:09,707 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:05:09,710 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:05:09,713 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:05:09,715 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:05:13,092 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:05:43,213 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:05:43,215 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:05:43,217 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:05:43,220 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:05:46,295 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:06:16,324 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:06:16,326 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:06:16,329 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:06:16,332 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:06:19,397 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-02 21:06:49,461 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-02 21:06:49,463 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-02 21:06:49,465 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-02 21:06:49,468 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-02 21:06:52,507 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-03 16:57:06,573 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-03 16:57:06,577 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-03 16:57:06,580 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-03 16:57:06,584 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-03 16:57:59,107 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-03 16:57:59,112 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-03 16:57:59,115 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-03 16:57:59,117 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:45:57,673 [INFO] mza.app: Standalone App running at http://127.0.0.1:8765
+2026-12-04 19:45:57,677 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:45:57,680 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:45:57,683 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:45:57,685 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:46:02,376 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:46:32,534 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:46:32,536 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:46:32,539 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:46:32,541 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:46:36,802 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:47:06,862 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:47:06,865 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:47:06,867 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:47:06,870 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:47:10,859 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:47:40,888 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:47:40,892 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:47:40,894 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:47:40,896 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:47:45,024 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:48:15,251 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:48:15,254 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:48:15,258 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:48:15,260 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:48:19,218 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:48:49,596 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:48:49,599 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:48:49,601 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:48:49,604 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:48:53,415 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:49:23,480 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:49:23,483 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:49:23,486 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:49:23,487 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:49:27,445 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:49:57,533 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:49:57,535 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:49:57,537 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:49:57,540 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:50:01,405 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:50:31,509 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:50:31,512 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:50:31,514 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:50:31,517 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:50:34,945 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:51:04,979 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:51:04,983 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:51:04,985 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:51:04,988 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:51:08,346 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:51:38,533 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:51:38,537 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:51:38,540 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:51:38,543 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:51:41,872 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:52:04,891 [INFO] mza.app: Command received: model xauusd-zone-llm:latest
+2026-12-04 19:52:04,904 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:52:04,907 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:52:04,910 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:52:04,912 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:52:11,460 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:52:41,527 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:52:41,531 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:52:41,533 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:52:41,536 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:52:43,811 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:53:13,875 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:53:13,878 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:53:13,881 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:53:13,884 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:53:16,752 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:53:46,806 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:53:46,811 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:53:46,813 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:53:46,816 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:53:49,168 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:54:19,630 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:54:19,638 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:54:19,640 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:54:19,643 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:54:21,746 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:54:51,805 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:54:51,808 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:54:51,811 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:54:51,813 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:54:53,971 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:55:24,002 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:55:24,005 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:55:24,008 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:55:24,012 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:55:26,721 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:55:56,759 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:55:56,762 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:55:56,764 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:55:56,767 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:55:58,835 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:56:28,865 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:56:28,868 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:56:28,870 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:56:28,873 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:56:31,249 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:57:01,392 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:57:01,395 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:57:01,397 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:57:01,400 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:57:03,454 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:57:33,560 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:57:33,563 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:57:33,565 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:57:33,568 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:57:35,851 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:58:05,880 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:58:05,884 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:58:05,886 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:58:05,888 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:58:08,109 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:58:38,348 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:58:38,351 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:58:38,354 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:58:38,357 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:58:40,844 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:59:10,879 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:59:10,883 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:59:10,886 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:59:10,889 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:59:12,979 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 19:59:43,012 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 19:59:43,015 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 19:59:43,017 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 19:59:43,019 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 19:59:45,280 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:00:15,440 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:00:15,443 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:00:15,446 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:00:15,447 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:00:17,651 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:00:47,684 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:00:47,687 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:00:47,689 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:00:47,692 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:00:49,853 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:01:19,885 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:01:19,888 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:01:19,891 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:01:19,894 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:01:21,942 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:01:51,974 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:01:51,977 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:01:51,979 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:01:51,982 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:01:54,137 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:02:24,580 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:02:24,584 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:02:24,587 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:02:24,589 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:02:26,664 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:02:56,727 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:02:56,730 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:02:56,733 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:02:56,735 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:02:58,849 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:03:28,880 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:03:28,883 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:03:28,885 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:03:28,887 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:03:31,147 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:04:01,181 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:04:01,184 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:04:01,186 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:04:01,188 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:04:03,275 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:04:33,414 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:04:33,417 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:04:33,419 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:04:33,422 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:04:35,640 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:05:05,669 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:05:05,672 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:05:05,674 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:05:05,676 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:05:07,865 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:05:37,900 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:05:37,903 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:05:37,906 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:05:37,908 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:05:40,586 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:06:10,662 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:06:10,666 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:06:10,669 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:06:10,672 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:06:12,875 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:06:42,910 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:06:42,913 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:06:42,915 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:06:42,918 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:06:45,252 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:07:15,434 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:07:15,437 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:07:15,440 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:07:15,442 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:07:17,571 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:07:47,615 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:07:47,618 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:07:47,621 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:07:47,623 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:07:49,981 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:08:20,012 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:08:20,015 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:08:20,019 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:08:20,022 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:08:22,152 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:08:52,204 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:08:52,207 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:08:52,209 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:08:52,211 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:08:54,445 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:09:24,557 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:09:24,560 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:09:24,563 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:09:24,567 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:09:26,693 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:09:56,734 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:09:56,738 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:09:56,741 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:09:56,744 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:09:59,189 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:10:29,654 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:10:29,658 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:10:29,662 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:10:29,665 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:10:31,997 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:11:02,028 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:11:02,031 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:11:02,033 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:11:02,036 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:11:04,499 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:11:34,771 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:11:34,775 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:11:34,778 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:11:34,781 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:11:36,930 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:12:06,962 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:12:06,965 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:12:06,968 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:12:06,971 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:12:09,181 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:12:39,598 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:12:39,602 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:12:39,605 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:12:39,608 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:12:41,911 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:13:11,964 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:13:11,968 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:13:11,971 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:13:11,975 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:13:14,627 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:13:44,845 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:13:44,849 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:13:44,853 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:13:44,856 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:13:47,044 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:14:17,189 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:14:17,192 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:14:17,194 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:14:17,197 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:14:19,514 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:14:49,652 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:14:49,656 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:14:49,659 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:14:49,663 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:14:51,949 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:15:21,978 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:15:21,981 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:15:21,984 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:15:21,986 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:15:24,134 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:15:54,670 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:15:54,677 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:15:54,680 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:15:54,683 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:15:56,775 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:16:26,828 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:16:26,831 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:16:26,833 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:16:26,836 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:16:28,961 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:16:58,995 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:16:58,998 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:16:59,001 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:16:59,004 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:17:01,918 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:17:31,950 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:17:31,953 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:17:31,956 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:17:31,958 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:17:33,990 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:18:04,021 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:18:04,024 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:18:04,027 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:18:04,030 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:18:06,574 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:18:36,636 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:18:36,640 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:18:36,643 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:18:36,647 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:18:38,863 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:19:08,892 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:19:08,897 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:19:08,899 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:19:08,902 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:19:11,422 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:19:41,517 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:19:41,520 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:19:41,523 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:19:41,526 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:19:43,876 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:20:13,934 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:20:13,938 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:20:13,940 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:20:13,944 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:20:16,898 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:20:46,933 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:20:46,937 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:20:46,940 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:20:46,944 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:20:49,183 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:21:19,701 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:21:19,704 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:21:19,707 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:21:19,711 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:21:21,939 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:21:51,970 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:21:51,974 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:21:51,977 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:21:51,981 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:21:54,145 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:22:24,727 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:22:24,731 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:22:24,734 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:22:24,737 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:22:26,948 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:22:56,978 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:22:56,981 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:22:56,984 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:22:56,986 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:22:59,161 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:23:29,646 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:23:29,649 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:23:29,652 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:23:29,655 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:23:31,934 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:24:01,965 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:24:01,967 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:24:01,970 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:24:01,972 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:24:03,996 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:24:34,032 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:24:34,037 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:24:34,040 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:24:34,043 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:24:36,692 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:25:06,759 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:25:06,762 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:25:06,764 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:25:06,767 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:25:08,940 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:25:38,970 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:25:38,973 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:25:38,976 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:25:38,978 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:25:41,590 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:26:11,717 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:26:11,721 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:26:11,724 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:26:11,728 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:26:14,605 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:26:44,692 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:26:44,696 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:26:44,698 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:26:44,701 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:26:46,795 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:27:16,829 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:27:16,832 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:27:16,835 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:27:16,837 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:27:19,011 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:27:49,866 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:27:49,870 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:27:49,873 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:27:49,876 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:27:52,210 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:28:22,414 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:28:22,417 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:28:22,419 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:28:22,421 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:28:24,620 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:28:54,689 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:28:54,693 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:28:54,695 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:28:54,698 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:28:57,024 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:29:27,217 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:29:27,219 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:29:27,221 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:29:27,224 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:29:29,551 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:29:59,640 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:29:59,644 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:29:59,646 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:29:59,649 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:30:01,757 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:30:31,821 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:30:31,824 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:30:31,826 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:30:31,829 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:30:33,881 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:31:03,912 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:31:03,916 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:31:03,918 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:31:03,920 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:31:06,309 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:31:36,446 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:31:36,449 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:31:36,451 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:31:36,454 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:31:38,764 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:32:08,821 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:32:08,825 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:32:08,828 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:32:08,832 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:32:11,220 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:32:41,415 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:32:41,418 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:32:41,420 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:32:41,423 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:32:43,633 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:33:13,705 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:33:13,708 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:33:13,711 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:33:13,714 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:33:15,877 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-04 20:33:45,906 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-04 20:33:45,909 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=18, conf=MEDIUM)
+2026-12-04 20:33:45,911 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-04 20:33:45,913 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-04 20:33:48,053 [INFO] mza.app: Updated XAUUSDm: 8 zones, structure=H4:BULLISH | H1:BEARISH
+2026-12-05 21:03:46,082 [INFO] mza.analyzer: Command box ready (MT5 chart or console): type 'refresh', 'model <name>', 'minscore <n>', or any Zone-Only question.
+2026-12-05 21:03:46,114 [INFO] mza.data: Loaded XAUUSDm M5: 3000 closed bars (dups=0, gaps=9, conf=MEDIUM)
+2026-12-05 21:03:46,117 [INFO] mza.data: Loaded XAUUSDm M15: 2000 closed bars (dups=0, gaps=17, conf=MEDIUM)
+2026-12-05 21:03:46,120 [INFO] mza.data: Loaded XAUUSDm H1: 1500 closed bars (dups=0, gaps=2, conf=HIGH)
+2026-12-05 21:03:46,122 [INFO] mza.data: Loaded XAUUSDm H4: 1000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-05 21:03:46,156 [INFO] mza.data: Loaded DXYm M5: 3000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-05 21:03:46,172 [INFO] mza.data: Loaded DXYm M15: 2000 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-05 21:03:46,175 [INFO] mza.data: Loaded DXYm H1: 1500 closed bars (dups=0, gaps=0, conf=HIGH)
+2026-12-05 21:03:46,797 [INFO] mza.analyzer: Analyzed XAUUSDm: 5 zones (DEMAND=4, SUPPLY=1, score >= 60), structure=H4:BULLISH | H1:BULLISH

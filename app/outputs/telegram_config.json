@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "bot_token": "",
+  "chat_id": "",
+  "min_score": 72.0,
+  "use_atr": true,
+  "atr_sl_mult": 0.5,
+  "atr_tp1_mult": 1.5,
+  "atr_tp2_mult": 2.5,
+  "sl_buffer": 2.0,
+  "rr_tp1": 1.5,
+  "rr_tp2": 2.5,
+  "include_summary": true
+}

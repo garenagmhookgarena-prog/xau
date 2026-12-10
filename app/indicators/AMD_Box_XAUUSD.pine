@@ -1,0 +1,90 @@
+//@version=5
+indicator("AMD Box (Tight + MultiTouch + Squeeze -> M -> CHoCH)", shorttitle="AMD_Box", overlay=true, max_boxes_count=200, max_labels_count=300)
+
+// ============================================================================
+// Researched M5/M15 AMD Box Spec (320k-bar Multi-Era Validated):
+//   A (Accumulation): Tight Box (<= 2.0*ATR) + MultiTouch (>= 3x) + Squeeze ON
+//   M (Manipulation): Sweep outside A-Box (>= 0.1*ATR) & Reclaim inside
+//   D (Internal CHoCH): Break 3-bar internal swing within 1..4 bars after M
+// ============================================================================
+
+grpA = "A - Accumulation Box"
+boxLen = input.int(12, "Box Length (bars)", minval=6, maxval=30, group=grpA)
+maxBoxAtr = input.float(2.0, "Max Box Height (x ATR)", step=0.1, group=grpA)
+minTouches = input.int(3, "Min Edge Touches", minval=2, maxval=6, group=grpA)
+useSqz = input.bool(true, "Require BB Squeeze ON", group=grpA)
+
+grpVis = "Visuals"
+colBox = input.color(color.new(#7c3aed, 82), "A-Box Fill", group=grpVis)
+colBorder = input.color(color.new(#a78bfa, 35), "A-Box Border", group=grpVis)
+colBull = input.color(#089981, "Bullish D (CHoCH)", group=grpVis)
+colBear = input.color(#f23645, "Bearish D (CHoCH)", group=grpVis)
+
+atr14 = ta.atr(14)
+
+// Squeeze ON (BB 20,2 < KC 20,1.5)
+basis = ta.sma(close, 20)
+dev = 2.0 * ta.stdev(close, 20)
+rangema = ta.sma(ta.tr(true), 20)
+sqzOn = dev < (rangema * 1.5)
+
+// Candidate A-Box over [1 .. boxLen]
+bHi = ta.highest(high, boxLen)[1]
+bLo = ta.lowest(low, boxLen)[1]
+bW = bHi - bLo
+isTight = bW >= 0.5 * atr14 and bW <= maxBoxAtr * atr14
+
+// Count edge touches & squeeze bars inside A-Box
+int hiT = 0
+int loT = 0
+int sqzCnt = 0
+for k = 1 to boxLen
+    if high[k] >= bHi - 0.15 * atr14
+        hiT += 1
+    if low[k] <= bLo + 0.15 * atr14
+        loT += 1
+    if sqzOn[k]
+        sqzCnt += 1
+
+isMulti = (hiT >= minTouches) or (loT >= minTouches)
+isSqzOk = not useSqz or (sqzCnt >= math.floor(boxLen / 2))
+validA = isTight and isMulti and isSqzOk
+
+// Track active A -> M -> D
+var int stateDir = 0       // 1 = Bullish M, -1 = Bearish M
+var int mBar = -999
+var float mExt = na
+var float intLvl = na
+var int lastBoxBar = -999
+
+// M: Manipulation Sweep & Reclaim on valid A-Box
+mBull = validA and low < bLo - 0.1 * atr14 and close >= bLo and (bar_index - lastBoxBar >= 6)
+mBear = validA and high > bHi + 0.1 * atr14 and close <= bHi and (bar_index - lastBoxBar >= 6)
+
+if mBull
+    box.new(bar_index - boxLen, bHi, bar_index - 1, bLo, border_color=colBorder, bgcolor=colBox)
+    label.new(bar_index, low, "M", style=label.style_label_up, color=color.new(colBull, 20), textcolor=color.white, size=size.tiny)
+    stateDir := 1
+    mBar := bar_index
+    mExt := low
+    intLvl := ta.highest(high, 3)[1]
+    lastBoxBar := bar_index
+
+if mBear
+    box.new(bar_index - boxLen, bHi, bar_index - 1, bLo, border_color=colBorder, bgcolor=colBox)
+    label.new(bar_index, high, "M", style=label.style_label_down, color=color.new(colBear, 20), textcolor=color.white, size=size.tiny)
+    stateDir := -1
+    mBar := bar_index
+    mExt := high
+    intLvl := ta.lowest(low, 3)[1]
+    lastBoxBar := bar_index
+
+// D: Internal CHoCH within 1..4 bars after M
+dBull = stateDir == 1 and (bar_index - mBar >= 1) and (bar_index - mBar <= 4) and close > intLvl
+dBear = stateDir == -1 and (bar_index - mBar >= 1) and (bar_index - mBar <= 4) and close < intLvl
+
+if dBull or dBear
+    stateDir := 0
+
+plotshape(dBull, title="D: Bullish CHoCH", style=shape.triangleup, location=location.belowbar, color=colBull, size=size.small, text="D", textcolor=colBull)
+plotshape(dBear, title="D: Bearish CHoCH", style=shape.triangledown, location=location.abovebar, color=colBear, size=size.small, text="D", textcolor=colBear)
