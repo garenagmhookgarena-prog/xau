@@ -5500,6 +5500,7 @@ def _read_llm_csv() -> dict[str, str]:
 
 _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 _LAST_NOTIFIED_SIG: dict[str, tuple[int, str]] = {}
+_LAST_SNIPER_ALERT: dict[str, int] = {}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
@@ -5608,6 +5609,65 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
     return result
 
 
+def _check_h4_m5_sniper_alert(symbol: str, h4_sig: dict[str, Any] | None, candles: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Fire Windows toast when latest CLOSED M5 bar triggers Engulfing/MSS inside CONFIRMED H4 SIG zone."""
+    if not h4_sig or h4_sig.get("status") != "CONFIRMED" or len(candles) < 16:
+        return None
+    # Use latest CLOSED M5 bar (index -2; index -1 is currently forming)
+    j = len(candles) - 2
+    b = candles[j]
+    prev = candles[j - 1]
+    sig_dir = h4_sig["direction"]
+    z_lo, z_hi = float(h4_sig["z_lo"]), float(h4_sig["z_hi"])
+
+    # Check if price touched H4 SIG zone within last 3 closed M5 bars
+    recent_lo = min(float(candles[k]["low"]) for k in range(j - 2, j + 1))
+    recent_hi = max(float(candles[k]["high"]) for k in range(j - 2, j + 1))
+    touched = (recent_lo <= z_hi and recent_hi >= z_lo)
+    if not touched:
+        return None
+
+    o, h, l, c = float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"])
+    po, pc = float(prev["open"]), float(prev["close"])
+    body = abs(c - o)
+    atr5 = sum(max(float(candles[k]["high"]) - float(candles[k]["low"]), 1e-6) for k in range(j - 10, j)) / 10.0
+
+    prev5_hi = max(float(candles[k]["high"]) for k in range(j - 5, j))
+    prev5_lo = min(float(candles[k]["low"]) for k in range(j - 5, j))
+
+    trig_name = ""
+    if sig_dir == "BUY":
+        if c > o and c > prev5_hi and body > 0.5 * atr5:
+            trig_name = "M5 MSS"
+        elif pc < po and c > o and c >= po and body > 0.6 * atr5:
+            trig_name = "M5 Engulfing"
+    else:
+        if c < o and c < prev5_lo and body > 0.5 * atr5:
+            trig_name = "M5 MSS"
+        elif pc > po and c < o and c <= po and body > 0.6 * atr5:
+            trig_name = "M5 Engulfing"
+    if not trig_name:
+        return None
+
+    if sig_dir == "BUY":
+        sl = round(min(float(candles[k]["low"]) for k in range(j - 4, j + 1)) - 0.3 * atr5, 2)
+        risk = max(c - sl, 0.5)
+        tp2 = round(c + 2.0 * risk, 2)
+    else:
+        sl = round(max(float(candles[k]["high"]) for k in range(j - 4, j + 1)) + 0.3 * atr5, 2)
+        risk = max(sl - c, 0.5)
+        tp2 = round(c - 2.0 * risk, 2)
+
+    bar_t = int(b["time"])
+    if _LAST_SNIPER_ALERT.get(symbol) != bar_t:
+        _LAST_SNIPER_ALERT[symbol] = bar_t
+        notify_windows_async(
+            f"🎯 SNIPER {sig_dir}: H4 {h4_sig['sig_type']} + {trig_name}",
+            f"{symbol} เข้า ~{c:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
+        )
+    return {"direction": sig_dir, "trigger": trig_name, "entry": round(c, 2), "sl": sl, "tp2": tp2, "time": bar_t}
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
@@ -5648,6 +5708,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     )
                     bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
                     bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
+                    if tf == "M5":
+                        bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
+                            SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
+                        )
                 self._send_json({"chart": bundle, "llm_csv": _read_llm_csv()})
             except Exception as e:
                 self._send_json({"error": str(e)}, code=500)
