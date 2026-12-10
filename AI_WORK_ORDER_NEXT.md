@@ -4,6 +4,16 @@
 > **สร้างเมื่อ:** 2026-12-10 17:54 (+07:00) จากสถานะที่**วัดจริงในเครื่อง** ไม่ใช่จากเอกสาร
 > **โปรเจกต์:** `F:\XAUUSD_AI_Suite\`
 
+> ✅ **STATUS 2026-12-10 18:11 — P0 ปิดครบแล้ว (commit `d6329c0`)**
+> - P0-1 แก้ `54/54` → `62/62` ครบ 5 จุด (GUIDE L9/L23/L42/L103 + AGENTS L21) ✅
+> - P0-2 เติม MSS / Bar Replay / บล็อกเช็กไส้ / m30 model + trainer ✅
+> - P0-3 cross-link GUIDE ↔ STATUS ✅
+> - P0-4 Git repo มีแล้ว (`21f8b8b` baseline + `d6329c0`) — **330 ไฟล์ / 3.35 MiB** ✅
+>   (หมายเหตุ: repo นี้ถูกสร้างโดยผู้ใช้/อีก session ก่อนหน้าผม · ผมแก้ต่อ: เพิ่ม ignore `**/*.log`, `**/logs/`, `app/outputs/`, `*.ex5` แล้วถอด log/output 14 ไฟล์ออกจาก index)
+> - P0-5 `Ran 62 tests ... OK` (exit 0) ✅
+>
+> ⚠️ **แก้ข้อมูลที่ผมเคยรายงานผิด:** ภาพดีไซน์ UI 3 แบบ **มีอยู่จริง** ที่ `F:\XAUUSD_AI_Suite\docs\ui_mockups\` (1280×768, 3 ไฟล์) — รายงานรอบก่อนที่บอกว่า "ไม่มีในเครื่อง" เกิดจากคำสั่งค้นหา `Get-ChildItem -Recurse -Include` ของผม match ไม่ทำงาน ไม่ใช่ของไม่มี
+
 ---
 
 ## 0) บทบาทและกฎเหล็กที่ต้องยึด (อ่านก่อนแตะโค้ด)
@@ -200,8 +210,11 @@ Set-Location F:\XAUUSD_AI_Suite\app; F:\XAUUSD_AI_Suite\venv\Scripts\python.exe 
 
 ### C1 · เลือกดีไซน์ UI ใหม่ (3 แบบ)
 - ตัวเลือก: **1) Cyber Glass** (Floating Dock + แผงขวา 3 แท็บ) · **2) Gold Institutional Desk** (แถบบน 2 ชั้น โทนดำ-ทอง) · **3) Minimal Sniper Studio** (ย้ายแผงยิงออเดอร์ลงแถบล่าง)
-- ⚠️ **ภาพตัวอย่างทั้ง 3 แบบไม่มีอยู่ในเครื่อง** (ค้นทั้ง tree แล้วมีแต่ icon ของ Chrome extension ใน `app\cache\`) → ต้องขอภาพ/คำอธิบายจากผู้ใช้ก่อน ห้ามเดาดีไซน์เอง
-- ถ้าผู้ใช้ยังไม่เลือก: **หยุดและถาม** อย่าเริ่มแก้ CSS/HTML
+- ภาพตัวอย่าง **มีอยู่จริง** ที่ `F:\XAUUSD_AI_Suite\docs\ui_mockups\` (1280×768):
+  - `ui_mockup_1_cyber_glass.png` — Floating rail ซ้าย + แผงขวา 3 แท็บ (โทน/สถานะ, PORTFOLIO+BUY/SELL MKT, KEY AI ZONES), แถบบนมี Replay/VP Anchor/Layers
+  - `ui_mockup_2_gold_institutional.png`
+  - `ui_mockup_3_sniper_bottom_dock.png`
+- แม้ภาพมีแล้ว **ห้ามเริ่ม implement ก่อนผู้ใช้เลือกแบบ** → หยุดและถามก่อนแตะ CSS/HTML
 
 ### C2 · วิจัย M1
 - เงื่อนไขบังคับ: เทียบ spread จริง `$1.99` (XAUUSDm) vs raw `$0.25`; ใช้ M1 **เฉพาะเป็นไทม์มิ่งลั่นไกบนโซน M15/H1** เท่านั้น ห้ามเทรด M1 เดี่ยว
@@ -223,6 +236,7 @@ Set-Location F:\XAUUSD_AI_Suite\app; F:\XAUUSD_AI_Suite\venv\Scripts\python.exe 
 | D7 | `footprint_dashboard.py.bak_pre_asym1` (213 KB) อยู่ในโฟลเดอร์โค้ด | ย้ายไป `_backup\` แต่ **ต้องอัปเดต path ที่กฎข้อ 4/AGENTS.md อ้างถึงด้วย** |
 | D8 | `app\cache\app_window_profile` = Chromium profile กินที่ (parent 883 MB อยู่ที่ `market_zone_analyzer\cache\`) | ย้ายออกนอกโปรเจกต์ หรือใช้ `--user-data-dir` ชี้ไป `%LOCALAPPDATA%` |
 | D9 | docstring `market_structure.py` บรรทัด 5 / 94 / 107 ยังเขียนว่า analyze `CHoCH` แต่โค้ดไม่ emit แล้ว | แก้ docstring ให้ตรง (โค้ดจริง: emit แค่ `BOS` / `MSS` / wick sweep) |
+| D10 | `.gitignore` รอบแรกตกหล่น `*.log` / `logs/` / `app/outputs/` → log+output 14 ไฟล์หลุดเข้า commit แรก | **แก้แล้ว** (ถอดจาก index ใน `d6329c0`, ไฟล์บนดิสก์ไม่หาย) — บทเรียน: `.gitignore` ต้องมี `**/*.log`, `**/logs/`, `app/outputs/`, `*.ex5` |
 
 ---
 
