@@ -2595,17 +2595,7 @@ function renderAll() {
 
   // 2c. Optional Research Indicators (OFF by default — toggle inside + Indicators)
   const rc = state.resIndCfg || {};
-  if (rc.stallGuard) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(242, 54, 69, 0.06)';
-    for (let i = Math.max(0, s); i < e; i++) {
-      const hr = Math.floor((candles[i].time % 86400) / 3600);
-      if (hr === 15 || hr === 16) {
-        ctx.fillRect(xOf(i) - colW * 0.5, 0, colW, CH);
-      }
-    }
-    ctx.restore();
-  }
+  // (Red vertical stallGuard film removed per user request to keep chart clean)
   if (rc.squeezeBox && candles.length >= 25) {
     ctx.save();
     for (let i = Math.max(20, s); i < e - 5; i++) {
