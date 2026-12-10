@@ -5501,6 +5501,7 @@ def _read_llm_csv() -> dict[str, str]:
 
 
 _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
+_LAST_NOTIFIED_SIG: dict[str, tuple[int, str]] = {}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
@@ -5611,6 +5612,16 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
     except Exception:
         result = None
     _TF_SIG_CACHE[cache_key] = {"ts": now, "data": result}
+    if result and result.get("status") in ("POTENTIAL", "CONFIRMED"):
+        sig_key = (int(result["sig_time"]), str(result["status"]))
+        prev_key = _LAST_NOTIFIED_SIG.get(cache_key)
+        _LAST_NOTIFIED_SIG[cache_key] = sig_key
+        if prev_key is not None and prev_key != sig_key:
+            st_th = "ยืนยันแล้ว (รอรีเทส)" if result["status"] == "CONFIRMED" else "เกิด SIG ใหม่ (รอแท่งนับปิด)"
+            notify_windows_async(
+                f"🧭 {tf_name} {result['direction']} {result['sig_type']} · {st_th}",
+                f"{symbol} กรอบ {result['z_lo']} - {result['z_hi']} | แนวพังกรอบ: {result['post_wick']}",
+            )
     return result
 
 

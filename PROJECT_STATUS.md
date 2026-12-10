@@ -59,3 +59,4 @@
 - **2026-12-10 21:20 (+07:00):** อัปเดตตัวตรวจ H4/D1 SIG ใน `app\footprint_dashboard.py` ให้ตรงตามแผนภาพต้นฉบับครบทั้ง **5 รูปแบบ** (`PAT1`, `PAT2`, `PAT3-1`, `PAT3-2`, `PAT3-3`) + แท่งนับถัดไป (`POTENTIAL` / `CONFIRMED`)
 - **2026-12-10 21:24 (+07:00):** ตัด `PAT1` ออกจากตัวตรวจ H4/D1 SIG ใน `app\footprint_dashboard.py` ตามผล Backtest (เหลือเฉพาะ `PAT2`, `PAT3-1`, `PAT3-2`, `PAT3-3` ที่ดันแนวโน้มจริง ~57–61%)
 - **2026-12-10 21:25 (+07:00):** ลบฟิล์มสีแดงแนวตั้ง (`stallGuard` background film) ออกจากหน้ากราฟใน `app\footprint_dashboard.py` ตามคำสั่งผู้ใช้
+- **2026-12-10 21:30 (+07:00):** เพิ่มแจ้งเตือนผ่าน Windows อัตโนมัติ (`notify_windows_async`) ใน `app\footprint_dashboard.py` เมื่อเกิด **H4 SIG** หรือ **D1 SIG** ใหม่ (`POTENTIAL` / `CONFIRMED`) พร้อมบอกกรอบราคาและแนวพังกรอบ (กันแจ้งเตือนซ้ำตอนเปิดแอปครั้งแรก)
