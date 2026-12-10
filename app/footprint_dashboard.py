@@ -2654,10 +2654,11 @@ function renderAll() {
     }
   }
 
-  // 3b. Active H4 SIG & D1 SIG Zones (5 SIG patterns + CountBar -> Retest Zone)
+  // 3b. Active H4 SIG & D1 SIG Zones (PAT1 / PAT2 / PAT3 + Counting Bar)
   const _drawSigZone = (hs, tfLabel, accentBuy, accentSell, yOff) => {
-    if (!hs || hs.status !== 'ACTIVE' || hs.z_hi < lo || hs.z_lo > hi) return;
+    if (!hs || hs.status === 'BROKEN' || hs.z_hi < lo || hs.z_lo > hi) return;
     const isBuy = hs.direction === 'BUY';
+    const isPot = hs.status === 'POTENTIAL';
     const yTop = yOf(Math.min(hi, hs.z_hi));
     const yBot = yOf(Math.max(lo, hs.z_lo));
     const boxH = Math.max(4, yBot - yTop);
@@ -2668,9 +2669,9 @@ function renderAll() {
     if (x2 <= x1 + 4) return;
     ctx.save();
     ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
-    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
+    ctx.strokeStyle = isPot ? 'rgba(251, 191, 36, 0.70)' : (isBuy ? accentBuy.stroke : accentSell.stroke);
     ctx.lineWidth = 1.25;
-    ctx.setLineDash([6, 4]);
+    ctx.setLineDash(isPot ? [3, 4] : [6, 4]);
     ctx.fillRect(x1, yTop, x2 - x1, boxH);
     ctx.strokeRect(x1, yTop, x2 - x1, boxH);
     if (hs.post_wick >= lo && hs.post_wick <= hi) {
@@ -2683,7 +2684,8 @@ function renderAll() {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    const tag = `${tfLabel} ${hs.direction} SIG (${hs.sig_type}) · รอรีเทส`;
+    const stTxt = isPot ? '⏳ รอแท่งนับปิด' : '✅ ยืนยันแล้ว · รอรีเทส';
+    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type} · ${stTxt}`;
     ctx.font = '600 11px Tahoma, sans-serif';
     const tw = ctx.measureText(tag).width + 14;
     const bx = Math.max(x1 + 4, PW - tw - 8);
@@ -5512,7 +5514,7 @@ _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
-    """Find latest active H4/D1 SIG (all 5 patterns) + Counting-Bar zone on closed bars."""
+    """Find latest H4/D1 SIG using Mae Pla PAT1/PAT2/PAT3 + Counting-Bar (closed bars only)."""
     import time
     now = time.time()
     cache_key = f"{symbol}:{tf_name}"
@@ -5527,6 +5529,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
         bar_sec = 86400 if tf_name == "D1" else 14400
         rates = mt5.copy_rates_from_pos(symbol, tf_const, 0, 40)
         if rates is not None and len(rates) >= 18:
+            # Closed bars only: 0 .. n-1 (index -1 is forming bar)
             n = len(rates) - 1
             o = [float(r["open"]) for r in rates[:n]]
             h = [float(r["high"]) for r in rates[:n]]
@@ -5536,39 +5539,52 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
             cur_close = float(rates[-1]["close"])
 
-            for i in range(n - 2, 11, -1):
+            for i in range(n - 1, 11, -1):
                 atr = sum(rng[i - 10 : i]) / 10.0
                 body = abs(c[i] - o[i])
-                prev_hi = max(h[i - 10 : i])
-                prev_lo = min(l[i - 10 : i])
+                body_pct = body / rng[i]
                 lw = min(o[i], c[i]) - l[i]
                 uw = h[i] - max(o[i], c[i])
+                gap_prev = abs(o[i] - c[i - 1])
 
                 sig_dir = ""
                 sig_type = ""
-                # 1) BOS / MSS, 2) ENGULFING, 3) PIERCING (>50%), 4) PINBAR, 5) STAR (3-bar)
-                if c[i] > prev_hi and body > 0.5 * atr:
-                    sig_dir, sig_type = "BUY", "BOS"
-                elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 1] and o[i] <= c[i - 1] and body > 0.5 * atr:
-                    sig_dir, sig_type = "BUY", "ENGULFING"
-                elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] > (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
-                    sig_dir, sig_type = "BUY", "PIERCING"
-                elif lw > 2.0 * body and lw > 0.55 * rng[i] and rng[i] > 0.6 * atr:
-                    sig_dir, sig_type = "BUY", "PINBAR"
-                elif c[i - 2] < o[i - 2] and abs(c[i - 2] - o[i - 2]) > 0.5 * atr and abs(c[i - 1] - o[i - 1]) < 0.35 * abs(c[i - 2] - o[i - 2]) and c[i] > o[i] and c[i] > (o[i - 2] + c[i - 2]) / 2.0:
-                    sig_dir, sig_type = "BUY", "STAR"
-                elif c[i] < prev_lo and body > 0.5 * atr:
-                    sig_dir, sig_type = "SELL", "BOS"
-                elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 1] and o[i] >= c[i - 1] and body > 0.5 * atr:
-                    sig_dir, sig_type = "SELL", "ENGULFING"
-                elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] < (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
-                    sig_dir, sig_type = "SELL", "PIERCING"
-                elif uw > 2.0 * body and uw > 0.55 * rng[i] and rng[i] > 0.6 * atr:
-                    sig_dir, sig_type = "SELL", "PINBAR"
-                elif c[i - 2] > o[i - 2] and abs(c[i - 2] - o[i - 2]) > 0.5 * atr and abs(c[i - 1] - o[i - 1]) < 0.35 * abs(c[i - 2] - o[i - 2]) and c[i] < o[i] and c[i] < (o[i - 2] + c[i - 2]) / 2.0:
-                    sig_dir, sig_type = "SELL", "STAR"
+                # PAT3 (3-bar: run + rest + confirm, gap <= $5, close >= 50% of bar1)
+                b2 = abs(c[i - 2] - o[i - 2])
+                b1 = abs(c[i - 1] - o[i - 1])
+                if c[i - 2] < o[i - 2] and b2 > 0.45 * atr and b1 < 0.5 * b2 and c[i] > o[i] and gap_prev <= 5.0 and c[i] >= (o[i - 2] + c[i - 2]) / 2.0:
+                    sig_dir, sig_type = "BUY", "PAT3"
+                elif c[i - 2] > o[i - 2] and b2 > 0.45 * atr and b1 < 0.5 * b2 and c[i] < o[i] and gap_prev <= 5.0 and c[i] <= (o[i - 2] + c[i - 2]) / 2.0:
+                    sig_dir, sig_type = "SELL", "PAT3"
+                # PAT2 (2-bar: opposite, body >= 50% range, gap <= $5, close >= 50% of bar1)
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and body_pct >= 0.50 and gap_prev <= 5.0 and c[i] >= (o[i - 1] + c[i - 1]) / 2.0:
+                    sig_dir, sig_type = "BUY", "PAT2"
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.50 and gap_prev <= 5.0 and c[i] <= (o[i - 1] + c[i - 1]) / 2.0:
+                    sig_dir, sig_type = "SELL", "PAT2"
+                # PAT1 (1-bar: body <= 45% range, wick rejection >= 50% range)
+                elif body_pct <= 0.45 and (lw / rng[i]) >= 0.50 and rng[i] >= 0.5 * atr:
+                    sig_dir, sig_type = "BUY", "PAT1"
+                elif body_pct <= 0.45 and (uw / rng[i]) >= 0.50 and rng[i] >= 0.5 * atr:
+                    sig_dir, sig_type = "SELL", "PAT1"
                 if not sig_dir:
                     continue
+
+                # SIG-08/09: Counting bar check
+                mid = (o[i] + c[i]) / 2.0
+                if i == n - 1:
+                    # Latest closed bar is SIG; counting bar is still forming -> POTENTIAL
+                    post_wick = l[i] if sig_dir == "BUY" else h[i]
+                    result = {
+                        "direction": sig_dir,
+                        "sig_type": sig_type,
+                        "status": "POTENTIAL",
+                        "sig_time": t[i],
+                        "active_from": t[i] + bar_sec,
+                        "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
+                        "z_hi": round(mid if sig_dir == "BUY" else post_wick, 2),
+                        "post_wick": round(post_wick, 2),
+                    }
+                    break
 
                 cb = i + 1
                 if sig_dir == "BUY" and c[cb] < o[i]:
@@ -5576,7 +5592,6 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if sig_dir == "SELL" and c[cb] > o[i]:
                     continue
 
-                mid = (o[i] + c[i]) / 2.0
                 post_wick = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
                 broken = False
                 for k in range(cb + 1, n):
@@ -5589,7 +5604,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 result = {
                     "direction": sig_dir,
                     "sig_type": sig_type,
-                    "status": "BROKEN" if broken else "ACTIVE",
+                    "status": "BROKEN" if broken else "CONFIRMED",
                     "sig_time": t[i],
                     "active_from": t[cb] + bar_sec,
                     "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
