@@ -149,6 +149,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="tb-group" title="เช็กไส้ในของกรอบสะสม (Accumulation / AMD) ล่าสุดอันเดียว: แยกกวาดหลอก (LVN) vs พังจริง และลบบล็อกเก่าอัตโนมัติ">
       <button class="lyr-btn vp-pro active" id="btnVp" onclick="toggleLayer('vp', this)">📦 บล็อกเช็กกวาด/พัง</button>
       <button class="lyr-btn" onclick="activateFrvpTool()" title="ลากคลุมกรอบที่สนใจเอง 1 บล็อก (ลบบล็อกเก่าอัตโนมัติ)" style="color:#38bdf8;">🎯 ลากเช็กกรอบ</button>
+      <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG + แท่งนับผ่าน (รอราคาย่อเข้ารีเทสแล้วเข้า M5)" style="color:#fbbf24;">🧭 H4 SIG</button>
     </div>
     <div class="tb-group">
       <span style="color:var(--txt-lo);padding-left:5px;">Step</span>
@@ -553,7 +554,7 @@ let state = {
   tf: 'M5',
   bundle: null,
   llmCsv: {},
-  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, fp: false, spots: false },
+  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, fp: false, spots: false },
   vpMode: 'accum_block',
   tool: 'cursor',
   viewStart: 0,
@@ -1034,7 +1035,7 @@ function updateResIndCfg() {
 }
 function syncIndCheck(name, val) {
   state.layers[name] = val;
-  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', fp: 'btnFp' };
+  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', fp: 'btnFp' };
   const btn = document.getElementById(btnMap[name]);
   if (btn) btn.classList.toggle('active', val);
   renderAll();
@@ -2648,6 +2649,59 @@ function renderAll() {
       const activeBlk = findLatestAccumBlock(candles);
       if (activeBlk) {
         drawAccumVerdictBlock(ctx, activeBlk, xOf, yOf, colW, PW, CH, lo, hi, false);
+      }
+    }
+  }
+
+  // 3b. Active H4 SIG Zone (H4 SIG + CountBar -> Retest Zone for M5 Entry)
+  if (state.layers.h4sig && state.bundle && state.bundle.h4_sig) {
+    const hs = state.bundle.h4_sig;
+    if (hs.status === 'ACTIVE' && hs.z_hi >= lo && hs.z_lo <= hi) {
+      const isBuy = hs.direction === 'BUY';
+      const yTop = yOf(Math.min(hi, hs.z_hi));
+      const yBot = yOf(Math.max(lo, hs.z_lo));
+      const boxH = Math.max(4, yBot - yTop);
+      let startIdx = candles.findIndex(c => c.time >= hs.active_from);
+      if (startIdx < 0) startIdx = s;
+      const x1 = Math.max(0, xOf(startIdx));
+      const x2 = PW;
+      if (x2 > x1 + 4) {
+        ctx.save();
+        ctx.fillStyle = isBuy ? 'rgba(34, 197, 94, 0.08)' : 'rgba(239, 68, 68, 0.08)';
+        ctx.strokeStyle = isBuy ? 'rgba(74, 222, 128, 0.55)' : 'rgba(248, 113, 113, 0.55)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(x1, yTop, x2 - x1, boxH);
+        ctx.strokeRect(x1, yTop, x2 - x1, boxH);
+
+        // Invalidation line (post-SIG wick)
+        if (hs.post_wick >= lo && hs.post_wick <= hi) {
+          const yInv = yOf(hs.post_wick);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x1, yInv);
+          ctx.lineTo(x2, yInv);
+          ctx.stroke();
+        }
+
+        // Clean right-aligned badge
+        ctx.setLineDash([]);
+        const tag = `🧭 H4 ${hs.direction} SIG (${hs.sig_type}) · รอรีเทสเข้า M5`;
+        ctx.font = '600 11px Tahoma, sans-serif';
+        const tw = ctx.measureText(tag).width + 14;
+        const bx = Math.max(x1 + 4, PW - tw - 8);
+        const by = Math.max(6, yTop - 20);
+        ctx.fillStyle = isBuy ? 'rgba(20, 42, 34, 0.88)' : 'rgba(46, 22, 26, 0.88)';
+        ctx.strokeStyle = isBuy ? 'rgba(74, 222, 128, 0.65)' : 'rgba(248, 113, 113, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isBuy ? '#86efac' : '#fca5a5';
+        ctx.fillText(tag, bx + 7, by + 13);
+        ctx.restore();
       }
     }
   }
@@ -5444,6 +5498,90 @@ def _read_llm_csv() -> dict[str, str]:
     return {}
 
 
+_H4_SIG_CACHE: dict[str, Any] = {"ts": 0.0, "data": None}
+
+
+def _compute_active_h4_sig(symbol: str) -> dict[str, Any] | None:
+    """Find latest active H4 SIG + Counting-Bar zone (strictly on closed H4 bars)."""
+    now = time.time()
+    if now - float(_H4_SIG_CACHE.get("ts", 0.0)) < 30.0:
+        return _H4_SIG_CACHE.get("data")
+    result: dict[str, Any] | None = None
+    try:
+        import MetaTrader5 as mt5  # type: ignore
+
+        rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H4, 0, 40)
+        if rates is not None and len(rates) >= 18:
+            # Exclude currently forming H4 bar (index -1); closed bars are 0 .. len-2
+            n = len(rates) - 1
+            o = [float(r["open"]) for r in rates[:n]]
+            h = [float(r["high"]) for r in rates[:n]]
+            l = [float(r["low"]) for r in rates[:n]]
+            c = [float(r["close"]) for r in rates[:n]]
+            t = [int(r["time"]) for r in rates[:n]]
+            rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
+            cur_close = float(rates[-1]["close"])
+
+            # Scan newest -> oldest for latest valid H4 SIG + CountBar (i <= n - 2)
+            for i in range(n - 2, 11, -1):
+                atr = sum(rng[i - 10 : i]) / 10.0
+                body = abs(c[i] - o[i])
+                prev_hi = max(h[i - 10 : i])
+                prev_lo = min(l[i - 10 : i])
+
+                sig_dir = ""
+                sig_type = ""
+                if c[i] > prev_hi and body > 0.5 * atr:
+                    sig_dir, sig_type = "BUY", "BOS"
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 1] and o[i] <= c[i - 1] and body > 0.5 * atr:
+                    sig_dir, sig_type = "BUY", "ENGULFING"
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] > (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
+                    sig_dir, sig_type = "BUY", "PIERCING"
+                elif c[i] < prev_lo and body > 0.5 * atr:
+                    sig_dir, sig_type = "SELL", "BOS"
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 1] and o[i] >= c[i - 1] and body > 0.5 * atr:
+                    sig_dir, sig_type = "SELL", "ENGULFING"
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] < (o[i - 1] + c[i - 1]) / 2.0 and body > 0.45 * atr:
+                    sig_dir, sig_type = "SELL", "PIERCING"
+                if not sig_dir:
+                    continue
+
+                # Counting bar (i+1) must close without violating SIG open
+                cb = i + 1
+                if sig_dir == "BUY" and c[cb] < o[i]:
+                    continue
+                if sig_dir == "SELL" and c[cb] > o[i]:
+                    continue
+
+                mid = (o[i] + c[i]) / 2.0
+                post_wick = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
+                # Check if any subsequent closed bar or current close broke post_wick
+                broken = False
+                for k in range(cb + 1, n):
+                    if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
+                        broken = True
+                        break
+                if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
+                    broken = True
+
+                result = {
+                    "direction": sig_dir,
+                    "sig_type": sig_type,
+                    "status": "BROKEN" if broken else "ACTIVE",
+                    "sig_time": t[i],
+                    "active_from": t[cb] + 14400,
+                    "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
+                    "z_hi": round(mid if sig_dir == "BUY" else post_wick, 2),
+                    "post_wick": round(post_wick, 2),
+                }
+                break
+    except Exception:
+        result = None
+    _H4_SIG_CACHE["ts"] = now
+    _H4_SIG_CACHE["data"] = result
+    return result
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
@@ -5482,6 +5620,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     bundle = fetch_tv_chart_bundle(
                         SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
                     )
+                    bundle["h4_sig"] = _compute_active_h4_sig(SYMBOL)
                 self._send_json({"chart": bundle, "llm_csv": _read_llm_csv()})
             except Exception as e:
                 self._send_json({"error": str(e)}, code=500)
