@@ -2692,16 +2692,16 @@ function renderAll() {
   if (state.layers.h4sig && state.bundle && state.bundle.h4_sig) {
     _drawSigZone(
       state.bundle.h4_sig, '🧭 H4',
-      { fill: 'rgba(34,197,94,0.08)', stroke: 'rgba(74,222,128,0.55)', bg: 'rgba(20,42,34,0.88)', txt: '#86efac' },
-      { fill: 'rgba(239,68,68,0.08)', stroke: 'rgba(248,113,113,0.55)', bg: 'rgba(46,22,26,0.88)', txt: '#fca5a5' },
+      { fill: 'rgba(34,211,238,0.09)', stroke: 'rgba(34,211,238,0.62)', bg: 'rgba(14,38,48,0.90)', txt: '#67e8f9' },
+      { fill: 'rgba(251,146,60,0.09)', stroke: 'rgba(251,146,60,0.62)', bg: 'rgba(48,28,16,0.90)', txt: '#fdba74' },
       0
     );
   }
   if (state.layers.d1sig && state.bundle && state.bundle.d1_sig) {
     _drawSigZone(
       state.bundle.d1_sig, '🏛️ D1',
-      { fill: 'rgba(192,132,252,0.08)', stroke: 'rgba(192,132,252,0.60)', bg: 'rgba(38,24,54,0.88)', txt: '#e9d5ff' },
-      { fill: 'rgba(244,114,182,0.08)', stroke: 'rgba(244,114,182,0.60)', bg: 'rgba(54,22,38,0.88)', txt: '#fbcfe8' },
+      { fill: 'rgba(167,139,250,0.08)', stroke: 'rgba(167,139,250,0.60)', bg: 'rgba(34,24,54,0.90)', txt: '#ddd6fe' },
+      { fill: 'rgba(244,114,182,0.08)', stroke: 'rgba(244,114,182,0.60)', bg: 'rgba(54,22,38,0.90)', txt: '#fbcfe8' },
       -20
     );
   }
