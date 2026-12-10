@@ -71,7 +71,7 @@ def check_docs(n_files: int, n_tests: int) -> list[str]:
         text = doc.read_text(encoding="utf-8")
         errors.extend(check_text(doc.name, text, n_files, n_tests))
 
-    # Check key model files exist on disk
+    # Check key model files exist on disk (warn-only on fresh clone without gitignored model binaries)
     key_models = [
         "zone_ts_nn_csv_m5.pt",
         "zone_ts_nn_csv_m15.pt",
@@ -81,9 +81,13 @@ def check_docs(n_files: int, n_tests: int) -> list[str]:
         "adaptive_zone_weights.json",
     ]
     model_dirs = [APP_DIR / "models", APP_DIR / "data", APP_DIR, ROOT]
+    has_any_model_dir = any((d.exists() and any(d.glob("*.pt"))) for d in model_dirs)
     for mf in key_models:
         if not any((d / mf).exists() for d in model_dirs):
-            errors.append(f"Missing key model file: {mf}")
+            if has_any_model_dir:
+                errors.append(f"Missing key model file: {mf}")
+            else:
+                print(f"WARN: fresh clone without model binaries — skipping check for {mf}")
 
     # Check UI mockup files mentioned in PROJECT_STATUS.md
     status_doc = ROOT / "PROJECT_STATUS.md"

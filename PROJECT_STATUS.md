@@ -49,3 +49,4 @@
 - **2026-12-10 18:17:** สร้าง [tools/docs_check.py](file:///F:/XAUUSD_AI_Suite/tools/docs_check.py) ตรวจซิงค์จำนวน test/ไฟล์/เอกสารอัตโนมัติ (แก้ต้นเหตุเอกสารตามโค้ดไม่ทัน) และทำ Git baseline commit `21f8b8b`
 - **2026-12-10 17:48:** สร้างไฟล์แบ็คอัปสถานะงาน `F:\XAUUSD_AI_Suite\PROJECT_STATUS.md` เป็นจุดบันทึกหลัก และจะอัปเดตทุกครั้งที่มีการแก้ไขโค้ดหรือสรุปผลการคุย/วิจัย
 - **2026-12-10 18:22 (+07:00):** อุดช่องโหว่ `tools\docs_check.py` ครบ 3 จุด (จับรูปแบบ `15 ไฟล์ (62 test cases...)`, จับ ratio สลับเลขเช่น `62/54`, และเพิ่มการตรวจไฟล์โมเดลหลัก 6 ไฟล์บนดิสก์) พร้อม commit `PROJECT_STATUS.md` ให้ working tree สะอาด 100%
+- **2026-12-10 18:37 (+07:00):** แก้ `tools\docs_check.py` ให้ warn แทน block บนเครื่องที่ clone ใหม่ (ยังไม่มีไฟล์โมเดล `.pt`/`.joblib` ที่ถูก gitignore) และเพิ่ม `git config core.hooksPath tools/hooks` ใน `SETUP_AFTER_WINDOWS_REINSTALL.bat`
