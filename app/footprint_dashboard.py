@@ -5754,12 +5754,12 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
                         broken = True
                         break
-                    away = (h[k] - z_hi) if sig_dir == "BUY" else (z_lo - l[k])
+                    away = (h[k] - c[i]) if sig_dir == "BUY" else (c[i] - l[k])
                     if away > max_away:
                         max_away = away
                 if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
                     broken = True
-                cur_away = (float(rates[-1]["high"]) - z_hi) if sig_dir == "BUY" else (z_lo - float(rates[-1]["low"]))
+                cur_away = (float(rates[-1]["high"]) - c[i]) if sig_dir == "BUY" else (c[i] - float(rates[-1]["low"]))
                 if max(max_away, cur_away) >= 30.0:
                     expired = True
 
@@ -5841,7 +5841,7 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
                 end_t = t[-1] + 86400 * 7
                 for k in range(i + 1, n):
                     broken = (sig_dir == "BUY" and c[k] < pw) or (sig_dir == "SELL" and c[k] > pw)
-                    away = (h[k] - z_hi) if sig_dir == "BUY" else (z_lo - l[k])
+                    away = (h[k] - c[i]) if sig_dir == "BUY" else (c[i] - l[k])
                     if broken or away >= 30.0:
                         end_t = t[k] + 14400
                         break
