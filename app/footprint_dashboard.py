@@ -1829,6 +1829,9 @@ function setTf(tf, btn) {
 function toggleLayer(name, btn) {
   state.layers[name] = !state.layers[name];
   btn.classList.toggle('active', state.layers[name]);
+  if ((name === 'fp' || name === 'heat') && state.layers[name]) {
+    loadChart(false);
+  }
   renderAll();
 }
 
@@ -2105,10 +2108,11 @@ async function loadChart(reset = false) {
   if (state.isFetching && !reset) return;
   state.isFetching = true;
   const step = document.getElementById('stepSel').value;
-  const fpBars = document.getElementById('fpSel').value;
+  const fpBars = state.layers.fp ? document.getElementById('fpSel').value : '0';
+  const heatBars = state.layers.heat ? '60' : '0';
   const bars = document.getElementById('barsSel').value;
   try {
-    const r = await fetch(`/api/chart?tf=${state.tf}&step=${step}&fp=${fpBars}&bars=${bars}`);
+    const r = await fetch(`/api/chart?tf=${state.tf}&step=${step}&fp=${fpBars}&heat=${heatBars}&bars=${bars}`);
     const data = await r.json();
     if (data.error) { document.getElementById('ohlcHud').innerText = 'Error: ' + data.error; return; }
     const firstLoad = !state.bundle || reset;
@@ -5501,6 +5505,7 @@ def _read_llm_csv() -> dict[str, str]:
 _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 _LAST_NOTIFIED_SIG: dict[str, tuple[int, str]] = {}
 _LAST_SNIPER_ALERT: dict[str, int] = {}
+_CHART_CACHE: dict[tuple, tuple[float, dict[str, Any]]] = {}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
@@ -5702,16 +5707,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             step = float(qs.get("step", ["0.5"])[0])
             heat_bars = int(qs.get("heat", ["60"])[0])
             try:
-                with MT5_LOCK:
-                    bundle = fetch_tv_chart_bundle(
-                        SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
-                    )
-                    bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
-                    bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
-                    if tf == "M5":
-                        bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
-                            SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
+                import time
+                ckey = (SYMBOL, tf, bars, fp_bars, step, heat_bars)
+                cached = _CHART_CACHE.get(ckey)
+                now_ts = time.time()
+                if cached and (now_ts - cached[0]) < 10.0:
+                    bundle = cached[1]
+                else:
+                    with MT5_LOCK:
+                        bundle = fetch_tv_chart_bundle(
+                            SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
                         )
+                        bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
+                        bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
+                        if tf == "M5":
+                            bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
+                                SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
+                            )
+                    _CHART_CACHE[ckey] = (now_ts, bundle)
                 self._send_json({"chart": bundle, "llm_csv": _read_llm_csv()})
             except Exception as e:
                 self._send_json({"error": str(e)}, code=500)
