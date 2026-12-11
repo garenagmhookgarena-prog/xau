@@ -241,12 +241,31 @@ def fetch_tv_chart_bundle(
             pass
 
     zones = zdata.get("zones", [])
-    # On M1/M5/M15, filter Heatmap zone bands to M30+ only (M30, H1, H4, D1) so M5/M15 noise stripes disappear
-    hm_zones = [
-        z for z in zones
-        if str(z.get("timeframe", "")).upper() in ("M30", "H1", "H4", "D1")
-    ] if tf in ("M1", "M5", "M15") else zones
-    hm_vp = compute_heatmap_and_vp(bars_df, hm_zones, step=step, heat_bars=max(1, heat_bars)) if heat_bars > 0 else {"heatmap": [], "vp": []}
+    if heat_bars <= 0:
+        hm_vp = {"step": step, "min_price": 0.0, "max_price": 0.0, "vp": [], "poc": 0.0, "heat_cells": []}
+    elif tf in ("M1", "M5", "M15"):
+        # Compute Heatmap strictly on M30 candles + M30+ zones, then map onto M1/M5/M15 candle timestamps
+        hm_zones = [z for z in zones if str(z.get("timeframe", "")).upper() in ("M30", "H1", "H4", "D1")]
+        m30_rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M30, 0, max(120, heat_bars + 40))
+        if m30_rates is not None and len(m30_rates) >= 20:
+            m30_df = pd.DataFrame(m30_rates).sort_values("time").reset_index(drop=True)
+            hm_vp = compute_heatmap_and_vp(m30_df, hm_zones, step=max(step, 1.5), heat_bars=heat_bars)
+            m30_times = m30_df["time"].to_numpy(dtype=np.int64)
+            m30_cells = hm_vp.get("heat_cells", [])
+            bar_times = bars_df["time"].to_numpy(dtype=np.int64)
+            idx_map = np.searchsorted(m30_times, bar_times, side="right") - 1
+            mapped_cells = []
+            n_m30 = len(m30_cells)
+            for mi in idx_map:
+                if 0 <= mi < n_m30:
+                    mapped_cells.append(m30_cells[mi])
+                else:
+                    mapped_cells.append([])
+            hm_vp["heat_cells"] = mapped_cells
+        else:
+            hm_vp = compute_heatmap_and_vp(bars_df, hm_zones, step=step, heat_bars=heat_bars)
+    else:
+        hm_vp = compute_heatmap_and_vp(bars_df, zones, step=step, heat_bars=heat_bars)
 
     candles = []
     for idx, row in bars_df.iterrows():
