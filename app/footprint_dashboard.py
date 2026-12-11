@@ -151,6 +151,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="lyr-btn" onclick="activateFrvpTool()" title="ลากคลุมกรอบที่สนใจเอง 1 บล็อก (ลบบล็อกเก่าอัตโนมัติ)" style="color:#38bdf8;">🎯 ลากเช็กกรอบ</button>
       <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG (5 รูปแบบ + แท่งนับ)" style="color:#fbbf24;">🧭 H4 SIG</button>
       <button class="lyr-btn" id="btnD1Sig" onclick="toggleLayer('d1sig', this)" title="กรอบ D1 SIG (5 รูปแบบ + แท่งนับ ภาพใหญ่รายวัน)" style="color:#c084fc;">🏛️ D1 SIG</button>
+      <button class="lyr-btn" id="btnS1Rej" onclick="toggleS1Reject(this)" title="จับ S1 (1 วิ) MSS ยืนยันรีเจกชันใน AI Zone / H4 SIG" style="color:#4ade80;">⚡ S1 Reject</button>
     </div>
     <div class="tb-group">
       <span style="color:var(--txt-lo);padding-left:5px;">Step</span>
@@ -1833,6 +1834,44 @@ function toggleLayer(name, btn) {
     loadChart(false);
   }
   renderAll();
+}
+
+let s1RejTimer = null;
+let s1RejActive = false;
+function toggleS1Reject(btn) {
+  s1RejActive = !s1RejActive;
+  if (btn) btn.classList.toggle('active', s1RejActive);
+  let hud = document.getElementById('s1RejHud');
+  if (!hud) {
+    hud = document.createElement('div');
+    hud.id = 's1RejHud';
+    hud.style.cssText = 'position:fixed;top:54px;right:330px;z-index:900;display:none;padding:8px 12px;border-radius:8px;font:600 12px Tahoma,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;';
+    document.body.appendChild(hud);
+  }
+  if (!s1RejActive) {
+    if (s1RejTimer) { clearInterval(s1RejTimer); s1RejTimer = null; }
+    hud.style.display = 'none';
+    return;
+  }
+  const pollS1 = async () => {
+    if (!s1RejActive) return;
+    try {
+      const r = await fetch('/api/s1_reject');
+      const d = await r.json();
+      if (d && d.active) {
+        const isBuy = d.direction === 'BUY';
+        hud.style.background = isBuy ? 'rgba(16,40,32,0.92)' : 'rgba(48,20,24,0.92)';
+        hud.style.border = isBuy ? '1.5px solid #4ade80' : '1.5px solid #f87171';
+        hud.style.color = isBuy ? '#86efac' : '#fca5a5';
+        hud.innerHTML = `⚡ S1 ${d.direction} REJECT (${d.source})<br><span style="color:#e2e8f0;font-weight:400;">เข้า ~${d.entry} | SL ${d.sl} | TP(1:2) ${d.tp2}</span>`;
+        hud.style.display = 'block';
+      } else {
+        hud.style.display = 'none';
+      }
+    } catch (e) {}
+  };
+  pollS1();
+  s1RejTimer = setInterval(pollS1, 2000);
 }
 
 function setTool(t, btn) {
@@ -5506,6 +5545,76 @@ _TF_SIG_CACHE: dict[str, dict[str, Any]] = {}
 _LAST_NOTIFIED_SIG: dict[str, tuple[int, str]] = {}
 _LAST_SNIPER_ALERT: dict[str, int] = {}
 _CHART_CACHE: dict[tuple, tuple[float, dict[str, Any]]] = {}
+_S1_REJ_STATE: dict[str, Any] = {"ts": 0.0, "payload": None}
+
+
+def _check_s1_reject(symbol: str) -> dict[str, Any]:
+    """Detect S1 (1-second) MSS rejection inside active AI Zone or confirmed H4 SIG zone."""
+    import time
+    from datetime import datetime, timedelta, timezone
+    import pandas as pd  # type: ignore
+
+    now_ts = time.time()
+    prev_p = _S1_REJ_STATE.get("payload")
+    try:
+        import MetaTrader5 as mt5  # type: ignore
+
+        # Gather active zones (AI Zones + confirmed H4 SIG)
+        zones: list[tuple[str, float, float, str]] = []
+        zfile = Path(__file__).resolve().parent / "output" / "zones_output.json"
+        if zfile.exists():
+            try:
+                zd = json.loads(zfile.read_text(encoding="utf-8"))
+                for z in zd.get("zones", []):
+                    if z.get("status") not in ("WEAKENED", "INVALIDATED"):
+                        d = "BUY" if z.get("type") == "DEMAND" else "SELL"
+                        zones.append((d, float(z["low"]), float(z["high"]), "AI Zone"))
+            except Exception:
+                pass
+        h4s = _compute_active_tf_sig(symbol, "H4")
+        if h4s and h4s.get("status") == "CONFIRMED":
+            zones.append((str(h4s["direction"]), float(h4s["z_lo"]), float(h4s["z_hi"]), f"H4 {h4s['sig_type']}"))
+
+        if zones:
+            with MT5_LOCK:
+                t_now = datetime.now(timezone.utc)
+                ticks = mt5.copy_ticks_range(symbol, t_now - timedelta(seconds=35), t_now + timedelta(seconds=5), mt5.COPY_TICKS_ALL)
+            if ticks is not None and len(ticks) >= 12:
+                df = pd.DataFrame(ticks)
+                df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
+                df["mid"] = 0.5 * (df["bid"] + df["ask"])
+                s1 = df.set_index("dt")["mid"].resample("1s").ohlc().dropna()
+                if len(s1) >= 12:
+                    bar = s1.iloc[-2]
+                    prev5 = s1.iloc[-7:-2]
+                    atr = float((s1["high"] - s1["low"]).iloc[-12:-2].mean())
+                    body = abs(float(bar["close"]) - float(bar["open"]))
+                    if atr > 0 and body > 0.5 * atr:
+                        b_lo, b_hi, b_cl, b_op = float(bar["low"]), float(bar["high"]), float(bar["close"]), float(bar["open"])
+                        bull = b_cl > b_op and b_cl > float(prev5["high"].max())
+                        bear = b_cl < b_op and b_cl < float(prev5["low"].min())
+                        if bull or bear:
+                            want = "BUY" if bull else "SELL"
+                            for (zd, zlo, zhi, src) in zones:
+                                if zd == want and b_lo <= zhi and b_hi >= zlo:
+                                    sl = round((zlo - 1.5) if want == "BUY" else (zhi + 1.5), 2)
+                                    risk = max(abs(b_cl - sl), 1.0)
+                                    tp2 = round((b_cl + 2.0 * risk) if want == "BUY" else (b_cl - 2.0 * risk), 2)
+                                    payload = {"active": True, "direction": want, "source": src, "entry": round(b_cl, 2), "sl": sl, "tp2": tp2}
+                                    if now_ts - float(_S1_REJ_STATE.get("ts", 0.0)) >= 60.0:
+                                        notify_windows_async(
+                                            f"⚡ S1 {want} REJECT ({src})",
+                                            f"{symbol} เข้า ~{b_cl:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
+                                        )
+                                    _S1_REJ_STATE["ts"] = now_ts
+                                    _S1_REJ_STATE["payload"] = payload
+                                    return payload
+    except Exception:
+        pass
+    # Keep showing last valid signal for 60s before hiding
+    if prev_p and (now_ts - float(_S1_REJ_STATE.get("ts", 0.0))) < 60.0:
+        return prev_p
+    return {"active": False}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
@@ -5751,6 +5860,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"footprint": fp, "llm_csv": _read_llm_csv()})
             except Exception as e:
                 self._send_json({"error": str(e)}, code=500)
+            return
+
+        if parsed.path == "/api/s1_reject":
+            self._send_json(_check_s1_reject(SYMBOL))
             return
 
         if parsed.path == "/api/models":

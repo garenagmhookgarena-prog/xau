@@ -217,13 +217,16 @@ def fetch_tv_chart_bundle(
 
     bars_df = pd.DataFrame(rates).sort_values("time").reset_index(drop=True)
 
-    # Footprint on last fp_bars (300 - 2000 supported via vectorized NumPy)
-    fp_df = bars_df.tail(max(50, min(fp_bars, 2000))).reset_index(drop=True)
-    start_dt = datetime.fromtimestamp(int(fp_df["time"].min()), tz=timezone.utc)
-    end_dt = datetime.now(timezone.utc)
-    ticks = mt5.copy_ticks_range(symbol, start_dt, end_dt, mt5.COPY_TICKS_ALL)
-    ticks_df = pd.DataFrame(ticks) if ticks is not None and len(ticks) > 0 else pd.DataFrame()
-    fp = compute_footprint_from_data(fp_df, ticks_df, step=step, min_imbalance_vol=4)
+    # Footprint on last fp_bars (skip tick fetch completely when fp_bars <= 0 for fast TF switching)
+    if fp_bars > 0:
+        fp_df = bars_df.tail(max(50, min(fp_bars, 2000))).reset_index(drop=True)
+        start_dt = datetime.fromtimestamp(int(fp_df["time"].min()), tz=timezone.utc)
+        end_dt = datetime.now(timezone.utc)
+        ticks = mt5.copy_ticks_range(symbol, start_dt, end_dt, mt5.COPY_TICKS_ALL)
+        ticks_df = pd.DataFrame(ticks) if ticks is not None and len(ticks) > 0 else pd.DataFrame()
+        fp = compute_footprint_from_data(fp_df, ticks_df, step=step, min_imbalance_vol=4)
+    else:
+        fp = {"candles": [], "source_note": f"{tf} fast mode (Footprint OFF)"}
 
     # Map footprint delta/cvd back onto bars_df by timestamp
     fp_by_ts = {c["timestamp"]: c for c in fp.get("candles", [])}
@@ -238,7 +241,13 @@ def fetch_tv_chart_bundle(
             pass
 
     zones = zdata.get("zones", [])
-    hm_vp = compute_heatmap_and_vp(bars_df, zones, step=step, heat_bars=heat_bars)
+    # Use M30+ Heatmap when viewing lower TFs (M1/M5/M15) for cleaner, thicker institutional levels
+    hm_df = bars_df
+    if heat_bars > 0 and tf in ("M1", "M5", "M15"):
+        m30_rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M30, 0, max(120, heat_bars + 40))
+        if m30_rates is not None and len(m30_rates) >= 20:
+            hm_df = pd.DataFrame(m30_rates).sort_values("time").reset_index(drop=True)
+    hm_vp = compute_heatmap_and_vp(hm_df, zones, step=step, heat_bars=max(1, heat_bars)) if heat_bars > 0 else {"heatmap": [], "vp": []}
 
     candles = []
     for idx, row in bars_df.iterrows():
