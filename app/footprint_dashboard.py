@@ -2696,30 +2696,35 @@ function renderAll() {
       if (activeBlk) {
         drawAccumVerdictBlock(ctx, activeBlk, xOf, yOf, colW, PW, CH, lo, hi, false);
         // Trigger Windows alert when SPRING/UTAD/BREAK_UP/BREAK_DOWN aligns with a recent MSS (if toggle is ON)
-        const blkAlerts = ['SPRING', 'UTAD', 'BREAK_UP', 'BREAK_DOWN'];
-        if (state.layers.blkAlert && !state.replay.active && blkAlerts.includes(activeBlk.state) && state.bundle && Array.isArray(state.bundle.structure)) {
-          const wantDir = (activeBlk.state === 'SPRING' || activeBlk.state === 'BREAK_UP') ? 'BULLISH' : 'BEARISH';
-          const hasMss = state.bundle.structure.some(ev =>
-            String(ev.category || '').toUpperCase() === 'MSS' &&
-            ev.direction === wantDir &&
-            ev.time2 >= candles[Math.max(0, activeBlk.coreStart)].time
-          );
-          const aKey = `${state.tf}_${activeBlk.state}_${activeBlk.coreStart}`;
-          if (hasMss && window._lastUtadAlertKey !== aKey) {
-            window._lastUtadAlertKey = aKey;
-            fetch('/api/utad_spring_alert', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                tf: state.tf,
-                kind: activeBlk.state,
-                direction: wantDir === 'BULLISH' ? 'BUY' : 'SELL',
-                poc: Number(activeBlk.poc || 0).toFixed(2),
-                price: Number(candles[candles.length - 1].close || 0).toFixed(2),
-              }),
-            }).catch(() => {});
+        try {
+          const blkAlerts = ['SPRING', 'UTAD', 'BREAK_UP', 'BREAK_DOWN'];
+          if (state.layers.blkAlert && !state.replay.active && blkAlerts.includes(activeBlk.state) && state.bundle && Array.isArray(state.bundle.structure) && candles.length > 0) {
+            const wantDir = (activeBlk.state === 'SPRING' || activeBlk.state === 'BREAK_UP') ? 'BULLISH' : 'BEARISH';
+            const csRaw = Number.isFinite(activeBlk.coreStart) ? activeBlk.coreStart : (Number.isFinite(activeBlk.startIdx) ? activeBlk.startIdx : candles.length - 25);
+            const csIdx = Math.max(0, Math.min(csRaw, candles.length - 1));
+            const minT = candles[csIdx] ? candles[csIdx].time : 0;
+            const hasMss = state.bundle.structure.some(ev =>
+              String(ev.category || '').toUpperCase() === 'MSS' &&
+              ev.direction === wantDir &&
+              ev.time2 >= minT
+            );
+            const aKey = `${state.tf}_${activeBlk.state}_${csIdx}`;
+            if (hasMss && window._lastUtadAlertKey !== aKey) {
+              window._lastUtadAlertKey = aKey;
+              fetch('/api/utad_spring_alert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  tf: state.tf,
+                  kind: activeBlk.state,
+                  direction: wantDir === 'BULLISH' ? 'BUY' : 'SELL',
+                  poc: Number(activeBlk.poc || 0).toFixed(2),
+                  price: Number(candles[candles.length - 1].close || 0).toFixed(2),
+                }),
+              }).catch(() => {});
+            }
           }
-        }
+        } catch (_e) {}
       }
     }
   }
