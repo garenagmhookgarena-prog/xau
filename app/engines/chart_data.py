@@ -241,13 +241,12 @@ def fetch_tv_chart_bundle(
             pass
 
     zones = zdata.get("zones", [])
-    # Use M30+ Heatmap when viewing lower TFs (M1/M5/M15) for cleaner, thicker institutional levels
-    hm_df = bars_df
-    if heat_bars > 0 and tf in ("M1", "M5", "M15"):
-        m30_rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M30, 0, max(120, heat_bars + 40))
-        if m30_rates is not None and len(m30_rates) >= 20:
-            hm_df = pd.DataFrame(m30_rates).sort_values("time").reset_index(drop=True)
-    hm_vp = compute_heatmap_and_vp(hm_df, zones, step=step, heat_bars=max(1, heat_bars)) if heat_bars > 0 else {"heatmap": [], "vp": []}
+    # On M1/M5/M15, filter Heatmap zone bands to M30+ only (M30, H1, H4, D1) so M5/M15 noise stripes disappear
+    hm_zones = [
+        z for z in zones
+        if str(z.get("timeframe", "")).upper() in ("M30", "H1", "H4", "D1")
+    ] if tf in ("M1", "M5", "M15") else zones
+    hm_vp = compute_heatmap_and_vp(bars_df, hm_zones, step=step, heat_bars=max(1, heat_bars)) if heat_bars > 0 else {"heatmap": [], "vp": []}
 
     candles = []
     for idx, row in bars_df.iterrows():
