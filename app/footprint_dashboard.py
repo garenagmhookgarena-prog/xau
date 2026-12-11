@@ -152,6 +152,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG (5 รูปแบบ + แท่งนับ)" style="color:#fbbf24;">🧭 H4 SIG</button>
       <button class="lyr-btn" id="btnD1Sig" onclick="toggleLayer('d1sig', this)" title="กรอบ D1 SIG (5 รูปแบบ + แท่งนับ ภาพใหญ่รายวัน)" style="color:#c084fc;">🏛️ D1 SIG</button>
       <button class="lyr-btn" id="btnS1Rej" onclick="toggleS1Reject(this)" title="จับ S1 (1 วิ) MSS ยืนยันรีเจกชันใน AI Zone / H4 SIG" style="color:#4ade80;">⚡ S1 Reject</button>
+      <button class="lyr-btn active" id="btnBlkAlert" onclick="toggleLayer('blkAlert', this)" title="เปิด/ปิด แจ้งเตือน Windows เมื่อกล่องสะสมเกิด SPRING / UTAD / พังจริง + MSS" style="color:#fbbf24;">🔔 เตือนกล่อง+MSS</button>
     </div>
     <div class="tb-group">
       <span style="color:var(--txt-lo);padding-left:5px;">Step</span>
@@ -556,7 +557,7 @@ let state = {
   tf: 'M5',
   bundle: null,
   llmCsv: {},
-  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, d1sig: false, fp: false, spots: false },
+  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, d1sig: false, blkAlert: true, fp: false, spots: false },
   vpMode: 'accum_block',
   tool: 'cursor',
   viewStart: 0,
@@ -1037,7 +1038,7 @@ function updateResIndCfg() {
 }
 function syncIndCheck(name, val) {
   state.layers[name] = val;
-  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', d1sig: 'btnD1Sig', fp: 'btnFp' };
+  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', d1sig: 'btnD1Sig', blkAlert: 'btnBlkAlert', fp: 'btnFp' };
   const btn = document.getElementById(btnMap[name]);
   if (btn) btn.classList.toggle('active', val);
   renderAll();
@@ -2694,9 +2695,10 @@ function renderAll() {
       const activeBlk = findLatestAccumBlock(candles);
       if (activeBlk) {
         drawAccumVerdictBlock(ctx, activeBlk, xOf, yOf, colW, PW, CH, lo, hi, false);
-        // Trigger Windows alert when SPRING/UTAD aligns with a recent MSS
-        if (!state.replay.active && (activeBlk.state === 'SPRING' || activeBlk.state === 'UTAD') && state.bundle && Array.isArray(state.bundle.structure)) {
-          const wantDir = activeBlk.state === 'SPRING' ? 'BULLISH' : 'BEARISH';
+        // Trigger Windows alert when SPRING/UTAD/BREAK_UP/BREAK_DOWN aligns with a recent MSS (if toggle is ON)
+        const blkAlerts = ['SPRING', 'UTAD', 'BREAK_UP', 'BREAK_DOWN'];
+        if (state.layers.blkAlert && !state.replay.active && blkAlerts.includes(activeBlk.state) && state.bundle && Array.isArray(state.bundle.structure)) {
+          const wantDir = (activeBlk.state === 'SPRING' || activeBlk.state === 'BREAK_UP') ? 'BULLISH' : 'BEARISH';
           const hasMss = state.bundle.structure.some(ev =>
             String(ev.category || '').toUpperCase() === 'MSS' &&
             ev.direction === wantDir &&
