@@ -5580,22 +5580,32 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     continue
 
                 post_wick = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
+                z_lo = post_wick if sig_dir == "BUY" else mid
+                z_hi = mid if sig_dir == "BUY" else post_wick
                 broken = False
+                expired = False
+                max_away = 0.0
                 for k in range(cb + 1, n):
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
                         broken = True
                         break
+                    away = (h[k] - z_hi) if sig_dir == "BUY" else (z_lo - l[k])
+                    if away > max_away:
+                        max_away = away
                 if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
                     broken = True
+                cur_away = (float(rates[-1]["high"]) - z_hi) if sig_dir == "BUY" else (z_lo - float(rates[-1]["low"]))
+                if max(max_away, cur_away) >= 30.0:
+                    expired = True
 
                 result = {
                     "direction": sig_dir,
                     "sig_type": sig_type,
-                    "status": "BROKEN" if broken else "CONFIRMED",
+                    "status": "BROKEN" if broken else ("EXPIRED" if expired else "CONFIRMED"),
                     "sig_time": t[i],
                     "active_from": t[cb] + bar_sec,
-                    "z_lo": round(post_wick if sig_dir == "BUY" else mid, 2),
-                    "z_hi": round(mid if sig_dir == "BUY" else post_wick, 2),
+                    "z_lo": round(z_lo, 2),
+                    "z_hi": round(z_hi, 2),
                     "post_wick": round(post_wick, 2),
                 }
                 break
