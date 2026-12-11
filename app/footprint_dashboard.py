@@ -5705,8 +5705,8 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
             cur_close = float(rates[-1]["close"])
 
-            # Only scan bars where BOTH SIG (i) and Counting Bar (i+1) are 100% CLOSED
-            for i in range(n - 2, 11, -1):
+            # Scan closed bars from newest (n-1) down — draw zone immediately once SIG candle itself closes!
+            for i in range(n - 1, 11, -1):
                 atr = sum(rng[i - 10 : i]) / 10.0
                 body = abs(c[i] - o[i])
                 body_pct = body / rng[i]
@@ -5742,21 +5742,15 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if not sig_dir:
                     continue
 
-                # SIG-08/09: Counting bar (i+1) is already closed; check no body violation
+                # Draw zone immediately once SIG bar (i) has CLOSED (no 4-hour wait for next bar)
                 mid = (o[i] + c[i]) / 2.0
-                cb = i + 1
-                if sig_dir == "BUY" and c[cb] < o[i]:
-                    continue
-                if sig_dir == "SELL" and c[cb] > o[i]:
-                    continue
-
-                post_wick = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
+                post_wick = l[i] if sig_dir == "BUY" else h[i]
                 z_lo = post_wick if sig_dir == "BUY" else mid
                 z_hi = mid if sig_dir == "BUY" else post_wick
                 broken = False
                 expired = False
                 max_away = 0.0
-                for k in range(cb + 1, n):
+                for k in range(i + 1, n):
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
                         broken = True
                         break
@@ -5774,7 +5768,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     "sig_type": sig_type,
                     "status": "BROKEN" if broken else ("EXPIRED" if expired else "CONFIRMED"),
                     "sig_time": t[i],
-                    "active_from": t[cb] + bar_sec,
+                    "active_from": t[i] + bar_sec,
                     "z_lo": round(z_lo, 2),
                     "z_hi": round(z_hi, 2),
                     "post_wick": round(post_wick, 2),
@@ -5816,7 +5810,7 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
             c = [float(r["close"]) for r in rates[:n]]
             t = [int(r["time"]) for r in rates[:n]]
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
-            for i in range(12, n - 1):
+            for i in range(12, n):
                 atr = sum(rng[i - 10 : i]) / 10.0
                 body = abs(c[i] - o[i])
                 bp = body / rng[i]
@@ -5841,14 +5835,11 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
                     sig_dir, sig_type = "SELL", "PAT2"
                 if not sig_dir:
                     continue
-                cb = i + 1
-                if (sig_dir == "BUY" and c[cb] < o[i]) or (sig_dir == "SELL" and c[cb] > o[i]):
-                    continue
                 mid = (o[i] + c[i]) / 2.0
-                pw = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
+                pw = l[i] if sig_dir == "BUY" else h[i]
                 z_lo, z_hi = (pw, mid) if sig_dir == "BUY" else (mid, pw)
                 end_t = t[-1] + 86400 * 7
-                for k in range(cb + 1, n):
+                for k in range(i + 1, n):
                     broken = (sig_dir == "BUY" and c[k] < pw) or (sig_dir == "SELL" and c[k] > pw)
                     away = (h[k] - z_hi) if sig_dir == "BUY" else (z_lo - l[k])
                     if broken or away >= 30.0:
@@ -5859,7 +5850,7 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
                     "sig_type": sig_type,
                     "status": "CONFIRMED",
                     "sig_time": t[i],
-                    "active_from": t[cb] + 14400,
+                    "active_from": t[i] + 14400,
                     "end_time": end_t,
                     "z_lo": round(z_lo, 2),
                     "z_hi": round(z_hi, 2),
