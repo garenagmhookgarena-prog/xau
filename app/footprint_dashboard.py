@@ -2694,6 +2694,30 @@ function renderAll() {
       const activeBlk = findLatestAccumBlock(candles);
       if (activeBlk) {
         drawAccumVerdictBlock(ctx, activeBlk, xOf, yOf, colW, PW, CH, lo, hi, false);
+        // Trigger Windows alert when SPRING/UTAD aligns with a recent MSS
+        if (!state.replay.active && (activeBlk.state === 'SPRING' || activeBlk.state === 'UTAD') && state.bundle && Array.isArray(state.bundle.structure)) {
+          const wantDir = activeBlk.state === 'SPRING' ? 'BULLISH' : 'BEARISH';
+          const hasMss = state.bundle.structure.some(ev =>
+            String(ev.category || '').toUpperCase() === 'MSS' &&
+            ev.direction === wantDir &&
+            ev.time2 >= candles[Math.max(0, activeBlk.coreStart)].time
+          );
+          const aKey = `${state.tf}_${activeBlk.state}_${activeBlk.coreStart}`;
+          if (hasMss && window._lastUtadAlertKey !== aKey) {
+            window._lastUtadAlertKey = aKey;
+            fetch('/api/utad_spring_alert', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                tf: state.tf,
+                kind: activeBlk.state,
+                direction: wantDir === 'BULLISH' ? 'BUY' : 'SELL',
+                poc: Number(activeBlk.poc || 0).toFixed(2),
+                price: Number(candles[candles.length - 1].close || 0).toFixed(2),
+              }),
+            }).catch(() => {});
+          }
+        }
       }
     }
   }
@@ -6156,6 +6180,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 res = json.loads(zpath.read_text(encoding="utf-8"))
                 out = dispatch_telegram_signals(res, force=True)
                 self._send_json(out, code=200 if out.get("ok") else 400)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=500)
+            return
+
+        if self.path == "/api/utad_spring_alert":
+            try:
+                d = json.loads(body or "{}")
+                kind = str(d.get("kind", "SPRING/UTAD"))
+                side = str(d.get("direction", ""))
+                tf_lbl = str(d.get("tf", "M5"))
+                poc = str(d.get("poc", "-"))
+                px = str(d.get("price", "-"))
+                notify_windows_async(
+                    f"🎯 {kind} + MSS ({side} · {tf_lbl})",
+                    f"{SYMBOL} ราคา {px} | รอรีเทส POC {poc} (เป้า RR 1:1.5 - 1:2)",
+                )
+                self._send_json({"ok": True})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=500)
             return
