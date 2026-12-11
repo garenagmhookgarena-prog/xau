@@ -262,6 +262,16 @@ def fetch_tv_chart_bundle(
                 else:
                     mapped_cells.append([])
             hm_vp["heat_cells"] = mapped_cells
+            # Also remap heat_bands start_idx from M30 index -> M1/M5/M15 candle index & keep top 4 strongest
+            remapped_bands = []
+            for b in (hm_vp.get("heat_bands") or [])[:4]:
+                m30_i = max(0, min(int(b.get("start_idx", 0)), len(m30_times) - 1))
+                m30_t = int(m30_times[m30_i])
+                bar_i = int(np.searchsorted(bar_times, m30_t, side="left"))
+                nb = dict(b)
+                nb["start_idx"] = max(0, min(bar_i, len(bar_times) - 1))
+                remapped_bands.append(nb)
+            hm_vp["heat_bands"] = remapped_bands
         else:
             hm_vp = compute_heatmap_and_vp(bars_df, hm_zones, step=step, heat_bars=heat_bars)
     else:
