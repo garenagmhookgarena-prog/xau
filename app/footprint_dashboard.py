@@ -5607,23 +5607,24 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
 
         with MT5_LOCK:
             t_now = datetime.now(timezone.utc)
-            ticks = mt5.copy_ticks_range(symbol, t_now - timedelta(seconds=35), t_now + timedelta(seconds=5), mt5.COPY_TICKS_ALL)
+            ticks = mt5.copy_ticks_range(symbol, t_now - timedelta(seconds=210), t_now + timedelta(seconds=5), mt5.COPY_TICKS_ALL)
         if ticks is not None and len(ticks) >= 12:
             df = pd.DataFrame(ticks)
             df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
             df["mid"] = 0.5 * (df["bid"] + df["ask"])
-            # 10s tick direction proxy
-            diffs = df["mid"].diff().dropna().tail(40)
+            # 15s tick direction proxy
+            diffs = df["mid"].diff().dropna().tail(60)
             up_n = int((diffs > 0).sum())
             dn_n = int((diffs < 0).sum())
             if up_n + dn_n > 0:
                 buy_pct = int(round(up_n / (up_n + dn_n) * 100))
 
-            s1 = df.set_index("dt")["mid"].resample("1s").ohlc().dropna()
-            if len(s1) >= 12:
+            # Use 15-second candles (S15) with 6-bar lookback (90s structure) so MSS is not overly sensitive
+            s1 = df.set_index("dt")["mid"].resample("15s").ohlc().dropna()
+            if len(s1) >= 10:
                 bar = s1.iloc[-2]
-                prev5 = s1.iloc[-7:-2]
-                atr = float((s1["high"] - s1["low"]).iloc[-12:-2].mean())
+                prev6 = s1.iloc[-8:-2]
+                atr = float((s1["high"] - s1["low"]).iloc[-10:-2].mean())
                 b_lo, b_hi, b_cl, b_op = float(bar["low"]), float(bar["high"]), float(bar["close"]), float(bar["open"])
                 body = abs(b_cl - b_op)
 
@@ -5637,8 +5638,8 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
                     if nearest_dist is None or dist < nearest_dist:
                         nearest_dist = round(dist, 1)
 
-                bull = atr > 0 and body > 0.5 * atr and b_cl > b_op and b_cl > float(prev5["high"].max())
-                bear = atr > 0 and body > 0.5 * atr and b_cl < b_op and b_cl < float(prev5["low"].min())
+                bull = atr > 0 and body > 0.65 * atr and b_cl > b_op and b_cl > float(prev6["high"].max())
+                bear = atr > 0 and body > 0.65 * atr and b_cl < b_op and b_cl < float(prev6["low"].min())
                 if bull:
                     s1_mss_state = "BULL"
                 elif bear:
