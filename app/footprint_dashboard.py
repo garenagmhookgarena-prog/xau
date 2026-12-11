@@ -2736,13 +2736,27 @@ function renderAll() {
     ctx.fillText(tag, bx + 7, by + 13);
     ctx.restore();
   };
-  if (state.layers.h4sig && state.bundle && state.bundle.h4_sig) {
-    _drawSigZone(
-      state.bundle.h4_sig, '🧭 H4',
-      { fill: 'rgba(34,211,238,0.09)', stroke: 'rgba(34,211,238,0.62)', bg: 'rgba(14,38,48,0.90)', txt: '#67e8f9' },
-      { fill: 'rgba(251,146,60,0.09)', stroke: 'rgba(251,146,60,0.62)', bg: 'rgba(48,28,16,0.90)', txt: '#fdba74' },
-      0
-    );
+  if (state.layers.h4sig && state.bundle) {
+    let h4Active = state.bundle.h4_sig;
+    if (state.replay && state.replay.active && Array.isArray(state.bundle.h4_sig_list) && candles.length) {
+      const curT = candles[candles.length - 1].time;
+      h4Active = null;
+      for (let k = state.bundle.h4_sig_list.length - 1; k >= 0; k--) {
+        const item = state.bundle.h4_sig_list[k];
+        if (item.active_from <= curT && curT < item.end_time) {
+          h4Active = item;
+          break;
+        }
+      }
+    }
+    if (h4Active) {
+      _drawSigZone(
+        h4Active, '🧭 H4',
+        { fill: 'rgba(34,211,238,0.09)', stroke: 'rgba(34,211,238,0.62)', bg: 'rgba(14,38,48,0.90)', txt: '#67e8f9' },
+        { fill: 'rgba(251,146,60,0.09)', stroke: 'rgba(251,146,60,0.62)', bg: 'rgba(48,28,16,0.90)', txt: '#fdba74' },
+        0
+      );
+    }
   }
   if (state.layers.d1sig && state.bundle && state.bundle.d1_sig) {
     _drawSigZone(
@@ -5738,6 +5752,83 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
     return result
 
 
+_H4_SIG_HIST_CACHE: dict[str, Any] = {"ts": 0.0, "data": []}
+
+
+def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
+    """Return causal list of confirmed H4 SIGs (PAT2/PAT3) with end_time for Bar Replay."""
+    import time
+    now = time.time()
+    if now - float(_H4_SIG_HIST_CACHE.get("ts", 0.0)) < 60.0 and _H4_SIG_HIST_CACHE.get("data"):
+        return _H4_SIG_HIST_CACHE["data"]
+    out: list[dict[str, Any]] = []
+    try:
+        import MetaTrader5 as mt5  # type: ignore
+        rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H4, 0, 120)
+        if rates is not None and len(rates) >= 20:
+            n = len(rates) - 1
+            o = [float(r["open"]) for r in rates[:n]]
+            h = [float(r["high"]) for r in rates[:n]]
+            l = [float(r["low"]) for r in rates[:n]]
+            c = [float(r["close"]) for r in rates[:n]]
+            t = [int(r["time"]) for r in rates[:n]]
+            rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
+            for i in range(12, n - 1):
+                atr = sum(rng[i - 10 : i]) / 10.0
+                body = abs(c[i] - o[i])
+                bp = body / rng[i]
+                gap = abs(o[i] - c[i - 1])
+                b2, b1 = abs(c[i - 2] - o[i - 2]), abs(c[i - 1] - o[i - 1])
+                sig_dir, sig_type = "", ""
+                if c[i - 2] < o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] > o[i] and c[i] >= o[i - 2]:
+                    sig_dir, sig_type = "BUY", "PAT3-1"
+                elif c[i - 2] > o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] < o[i] and c[i] <= o[i - 2]:
+                    sig_dir, sig_type = "SELL", "PAT3-1"
+                elif c[i - 2] < o[i - 2] and c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 2] and body >= 0.45 * atr:
+                    sig_dir, sig_type = "BUY", "PAT3-2"
+                elif c[i - 2] > o[i - 2] and c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 2] and body >= 0.45 * atr:
+                    sig_dir, sig_type = "SELL", "PAT3-2"
+                elif c[i - 2] < o[i - 2] and c[i - 1] > o[i - 1] and c[i - 1] < o[i - 2] and c[i] > o[i] and c[i] >= o[i - 2]:
+                    sig_dir, sig_type = "BUY", "PAT3-3"
+                elif c[i - 2] > o[i - 2] and c[i - 1] < o[i - 1] and c[i - 1] > o[i - 2] and c[i] < o[i] and c[i] <= o[i - 2]:
+                    sig_dir, sig_type = "SELL", "PAT3-3"
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and bp >= 0.45 and gap <= 5.0 and c[i] >= o[i - 1]:
+                    sig_dir, sig_type = "BUY", "PAT2"
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and bp >= 0.45 and gap <= 5.0 and c[i] <= o[i - 1]:
+                    sig_dir, sig_type = "SELL", "PAT2"
+                if not sig_dir:
+                    continue
+                cb = i + 1
+                if (sig_dir == "BUY" and c[cb] < o[i]) or (sig_dir == "SELL" and c[cb] > o[i]):
+                    continue
+                mid = (o[i] + c[i]) / 2.0
+                pw = min(l[i], l[cb]) if sig_dir == "BUY" else max(h[i], h[cb])
+                z_lo, z_hi = (pw, mid) if sig_dir == "BUY" else (mid, pw)
+                end_t = t[-1] + 86400 * 7
+                for k in range(cb + 1, n):
+                    broken = (sig_dir == "BUY" and c[k] < pw) or (sig_dir == "SELL" and c[k] > pw)
+                    away = (h[k] - z_hi) if sig_dir == "BUY" else (z_lo - l[k])
+                    if broken or away >= 30.0:
+                        end_t = t[k] + 14400
+                        break
+                out.append({
+                    "direction": sig_dir,
+                    "sig_type": sig_type,
+                    "status": "CONFIRMED",
+                    "sig_time": t[i],
+                    "active_from": t[cb] + 14400,
+                    "end_time": end_t,
+                    "z_lo": round(z_lo, 2),
+                    "z_hi": round(z_hi, 2),
+                    "post_wick": round(pw, 2),
+                })
+    except Exception:
+        pass
+    _H4_SIG_HIST_CACHE["ts"] = now
+    _H4_SIG_HIST_CACHE["data"] = out
+    return out
+
+
 def _check_h4_m5_sniper_alert(symbol: str, h4_sig: dict[str, Any] | None, candles: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Fire Windows toast when latest CLOSED M5 bar triggers Engulfing/MSS inside CONFIRMED H4 SIG zone."""
     if not h4_sig or h4_sig.get("status") != "CONFIRMED" or len(candles) < 16:
@@ -5843,6 +5934,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
                         )
                         bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
+                        bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
                         bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
                         if tf == "M5":
                             bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
