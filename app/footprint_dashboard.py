@@ -2727,7 +2727,9 @@ function renderAll() {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type} · ยืนยันแล้ว (รอรีเทส)`;
+    const locTag = hs.at_key_zone ? ' · ★ที่โซน' : (hs.at_05 ? ' · 0/5' : '');
+    const d1Tag = hs.d1_note ? ` · ${hs.d1_note}` : '';
+    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type}${locTag}${d1Tag}`;
     ctx.font = '600 11px Tahoma, sans-serif';
     const tw = ctx.measureText(tag).width + 14;
     const bx = Math.max(x1 + 4, PW - tw - 8);
@@ -5763,6 +5765,25 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if max(max_away, cur_away) >= 30.0:
                     expired = True
 
+                # Check #3: did SIG wick touch a key AI Zone or 0/5 round level?
+                at_key_zone = False
+                try:
+                    from engines.chart_data import OUTPUT_DIR as _CD_OUT2
+                    zf2 = _CD_OUT2 / "zones_output.json"
+                    if zf2.exists():
+                        zd2 = json.loads(zf2.read_text(encoding="utf-8"))
+                        want_zt = "DEMAND" if sig_dir == "BUY" else "SUPPLY"
+                        for z in zd2.get("zones", []):
+                            if z.get("status") not in ("WEAKENED", "INVALIDATED") and z.get("type") == want_zt:
+                                if float(z["low"]) - 3.0 <= post_wick <= float(z["high"]) + 3.0:
+                                    at_key_zone = True
+                                    break
+                except Exception:
+                    pass
+                # 0/5 grid check (within $1.2 of a price ending in 0 or 5)
+                rem5 = post_wick % 5.0
+                at_05 = (rem5 <= 1.2) or (5.0 - rem5 <= 1.2)
+
                 result = {
                     "direction": sig_dir,
                     "sig_type": sig_type,
@@ -5772,6 +5793,8 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     "z_lo": round(z_lo, 2),
                     "z_hi": round(z_hi, 2),
                     "post_wick": round(post_wick, 2),
+                    "at_key_zone": at_key_zone,
+                    "at_05": at_05,
                 }
                 break
     except Exception:
@@ -5967,9 +5990,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         bundle = fetch_tv_chart_bundle(
                             SYMBOL, timeframe=tf, num_bars=bars, fp_bars=fp_bars, step=step, heat_bars=heat_bars
                         )
-                        bundle["h4_sig"] = _compute_active_tf_sig(SYMBOL, "H4")
+                        h4_s = _compute_active_tf_sig(SYMBOL, "H4")
+                        d1_s = _compute_active_tf_sig(SYMBOL, "D1")
+                        # Check #2: H4 vs D1 pending SIG conflict or confluence
+                        if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") == "CONFIRMED":
+                            h4_s = dict(h4_s)
+                            if h4_s["direction"] == d1_s["direction"]:
+                                h4_s["d1_note"] = "🔥 ตรงทาง D1"
+                            else:
+                                h4_s["d1_note"] = f"⚠ สวน D1 {d1_s['direction']} ({d1_s['z_lo']:.0f}-{d1_s['z_hi']:.0f})"
+                        bundle["h4_sig"] = h4_s
                         bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
-                        bundle["d1_sig"] = _compute_active_tf_sig(SYMBOL, "D1")
+                        bundle["d1_sig"] = d1_s
                         if tf == "M5":
                             bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
                                 SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
