@@ -78,3 +78,4 @@
 - **2026-12-11 19:58 (+07:00):** เพิ่มแจ้งเตือนผ่าน Windows อัตโนมัติ (`POST /api/utad_spring_alert`) ใน `app\footprint_dashboard.py` เมื่อเกิด **`SPRING / UTAD + MSS`** ตรงทาง พร้อมบอกระดับ `POC` และเป้า `RR 1:1.5–1:2`
 - **2026-12-11 20:03 (+07:00):** เพิ่มปุ่มเปิด/ปิด **`🔔 เตือนกล่อง+MSS`** ใน `app\footprint_dashboard.py` และขยายการแจ้งเตือนให้ครอบคลุมทั้ง **`SPRING`, `UTAD`, `BREAK_UP`, `BREAK_DOWN` + `MSS`**
 - **2026-12-11 20:04 (+07:00):** แก้บั๊ก `activeBlk.coreStart` เป็น `undefined` ที่ทำให้การวาดแท่งเทียนหยุดกลางคันใน `app\footprint_dashboard.py` (เพิ่ม guard + `try/catch` รอบตัวเช็กแจ้งเตือนกล่อง+MSS)
+- **2026-12-11 23:44 (+07:00):** คัดลอกเอกสารวิจัย `maepla-greenpen-research` ทั้ง 7 ไฟล์จาก OneDrive มาเก็บใน `F:\XAUUSD_AI_Suite\docs\maepla-greenpen-research\` เรียบร้อยแล้ว (โปรเจกต์ + โมเดล + เอกสารทั้งหมดอยู่บนไดร์ฟ F ครบ 100%)
