@@ -1858,16 +1858,20 @@ function toggleS1Reject(btn) {
     try {
       const r = await fetch('/api/s1_reject');
       const d = await r.json();
-      if (d && d.active) {
-        const isBuy = d.direction === 'BUY';
-        hud.style.background = isBuy ? 'rgba(16,40,32,0.92)' : 'rgba(48,20,24,0.92)';
-        hud.style.border = isBuy ? '1.5px solid #4ade80' : '1.5px solid #f87171';
-        hud.style.color = isBuy ? '#86efac' : '#fca5a5';
-        hud.innerHTML = `⚡ S1 ${d.direction} REJECT (${d.source})<br><span style="color:#e2e8f0;font-weight:400;">เข้า ~${d.entry} | SL ${d.sl} | TP(1:2) ${d.tp2}</span>`;
-        hud.style.display = 'block';
-      } else {
-        hud.style.display = 'none';
-      }
+        if (d && d.active) {
+          const isBuy = d.direction === 'BUY';
+          hud.style.background = isBuy ? 'rgba(16,40,32,0.92)' : 'rgba(48,20,24,0.92)';
+          hud.style.border = isBuy ? '1.5px solid #4ade80' : '1.5px solid #f87171';
+          hud.style.color = isBuy ? '#86efac' : '#fca5a5';
+          hud.innerHTML = `⚡ S1 ${d.direction} REJECT (${d.source})<br><span style="color:#e2e8f0;font-weight:400;">เข้า ~${d.entry} | SL ${d.sl} | TP(1:2) ${d.tp2}</span>`;
+          hud.style.display = 'block';
+        } else {
+          hud.style.background = 'rgba(20,27,40,0.82)';
+          hud.style.border = '1px solid rgba(74,222,128,0.35)';
+          hud.style.color = '#94a3b8';
+          hud.innerHTML = `⚡ S1 Reject: กำลังเฝ้า ${d && d.zones_count ? d.zones_count : 0} โซน...`;
+          hud.style.display = 'block';
+        }
     } catch (e) {}
   };
   pollS1();
@@ -5559,9 +5563,10 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
     try:
         import MetaTrader5 as mt5  # type: ignore
 
-        # Gather active zones (AI Zones + confirmed H4 SIG)
+        # Gather active zones (AI Zones from exact OUTPUT_DIR + confirmed H4 SIG)
+        from engines.chart_data import OUTPUT_DIR as _CD_OUT
         zones: list[tuple[str, float, float, str]] = []
-        zfile = Path(__file__).resolve().parent / "output" / "zones_output.json"
+        zfile = _CD_OUT / "zones_output.json"
         if zfile.exists():
             try:
                 zd = json.loads(zfile.read_text(encoding="utf-8"))
@@ -5614,7 +5619,7 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
     # Keep showing last valid signal for 60s before hiding
     if prev_p and (now_ts - float(_S1_REJ_STATE.get("ts", 0.0))) < 60.0:
         return prev_p
-    return {"active": False}
+    return {"active": False, "zones_count": len(zones) if "zones" in locals() else 0}
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
