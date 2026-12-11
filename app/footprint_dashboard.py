@@ -1845,7 +1845,7 @@ function toggleS1Reject(btn) {
   if (!hud) {
     hud = document.createElement('div');
     hud.id = 's1RejHud';
-    hud.style.cssText = 'position:fixed;top:54px;right:330px;z-index:900;display:none;padding:8px 12px;border-radius:8px;font:600 12px Tahoma,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;';
+    hud.style.cssText = 'position:fixed;top:54px;right:330px;z-index:900;display:none;min-width:255px;padding:9px 12px;border-radius:10px;font:500 12px Tahoma,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.5);backdrop-filter:blur(6px);pointer-events:none;line-height:1.45;';
     document.body.appendChild(hud);
   }
   if (!s1RejActive) {
@@ -1858,20 +1858,27 @@ function toggleS1Reject(btn) {
     try {
       const r = await fetch('/api/s1_reject');
       const d = await r.json();
-        if (d && d.active) {
-          const isBuy = d.direction === 'BUY';
-          hud.style.background = isBuy ? 'rgba(16,40,32,0.92)' : 'rgba(48,20,24,0.92)';
-          hud.style.border = isBuy ? '1.5px solid #4ade80' : '1.5px solid #f87171';
-          hud.style.color = isBuy ? '#86efac' : '#fca5a5';
-          hud.innerHTML = `⚡ S1 ${d.direction} REJECT (${d.source})<br><span style="color:#e2e8f0;font-weight:400;">เข้า ~${d.entry} | SL ${d.sl} | TP(1:2) ${d.tp2}</span>`;
-          hud.style.display = 'block';
-        } else {
-          hud.style.background = 'rgba(20,27,40,0.82)';
-          hud.style.border = '1px solid rgba(74,222,128,0.35)';
-          hud.style.color = '#94a3b8';
-          hud.innerHTML = `⚡ S1 Reject: กำลังเฝ้า ${d && d.zones_count ? d.zones_count : 0} โซน...`;
-          hud.style.display = 'block';
-        }
+      if (d && d.active) {
+        const isBuy = d.direction === 'BUY';
+        hud.style.background = isBuy ? 'rgba(14,38,30,0.94)' : 'rgba(46,18,22,0.94)';
+        hud.style.border = isBuy ? '1.5px solid #4ade80' : '1.5px solid #f87171';
+        hud.innerHTML =
+          `<div style="font-weight:700;color:${isBuy ? '#4ade80' : '#f87171'};margin-bottom:3px;">⚡ S1 ${d.direction} REJECT (${d.source})</div>` +
+          `<div style="color:#f1f5f9;">เข้า ~<b>${d.entry}</b> | SL ${d.sl} | TP(1:2) ${d.tp2}</div>` +
+          `<div style="color:#94a3b8;font-size:11px;margin-top:2px;">S1 MSS: ${d.s1_mss || '-'} | Tick Buy: ${d.buy_pct ?? 50}%</div>`;
+        hud.style.display = 'block';
+      } else {
+        const inZ = d && d.in_zone_label;
+        const mssCol = d && d.s1_mss === 'BULL' ? '#4ade80' : (d && d.s1_mss === 'BEAR' ? '#f87171' : '#94a3b8');
+        const mssTxt = d && d.s1_mss === 'BULL' ? '▲ Bullish MSS' : (d && d.s1_mss === 'BEAR' ? '▼ Bearish MSS' : '— รอ S1 MSS');
+        hud.style.background = 'rgba(17,24,39,0.90)';
+        hud.style.border = inZ ? '1.5px solid #fbbf24' : '1px solid rgba(100,116,139,0.45)';
+        hud.innerHTML =
+          `<div style="font-weight:700;color:#38bdf8;margin-bottom:3px;">⚡ S1 MSS MONITOR <span style="color:#64748b;font-weight:400;">(${d?.zones_count ?? 0} โซน)</span></div>` +
+          `<div style="color:${inZ ? '#fbbf24' : '#cbd5e1'};">โซน: ${inZ ? inZ : `นอกโซน (ใกล้สุดห่าง $${d?.nearest_dist ?? '-'})`}</div>` +
+          `<div style="color:#cbd5e1;">S1 ล่าสุด: <b style="color:${mssCol};">${mssTxt}</b> | Buy: <b>${d?.buy_pct ?? 50}%</b></div>`;
+        hud.style.display = 'block';
+      }
     } catch (e) {}
   };
   pollS1();
@@ -5574,12 +5581,16 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
 
     now_ts = time.time()
     prev_p = _S1_REJ_STATE.get("payload")
+    s1_mss_state = "NONE"
+    buy_pct = 50
+    in_zone_label = ""
+    nearest_dist: float | None = None
+    zones: list[tuple[str, float, float, str]] = []
     try:
         import MetaTrader5 as mt5  # type: ignore
 
         # Gather active zones (AI Zones from exact OUTPUT_DIR + confirmed H4 SIG)
         from engines.chart_data import OUTPUT_DIR as _CD_OUT
-        zones: list[tuple[str, float, float, str]] = []
         zfile = _CD_OUT / "zones_output.json"
         if zfile.exists():
             try:
@@ -5594,46 +5605,77 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
         if h4s and h4s.get("status") == "CONFIRMED":
             zones.append((str(h4s["direction"]), float(h4s["z_lo"]), float(h4s["z_hi"]), f"H4 {h4s['sig_type']}"))
 
-        if zones:
-            with MT5_LOCK:
-                t_now = datetime.now(timezone.utc)
-                ticks = mt5.copy_ticks_range(symbol, t_now - timedelta(seconds=35), t_now + timedelta(seconds=5), mt5.COPY_TICKS_ALL)
-            if ticks is not None and len(ticks) >= 12:
-                df = pd.DataFrame(ticks)
-                df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
-                df["mid"] = 0.5 * (df["bid"] + df["ask"])
-                s1 = df.set_index("dt")["mid"].resample("1s").ohlc().dropna()
-                if len(s1) >= 12:
-                    bar = s1.iloc[-2]
-                    prev5 = s1.iloc[-7:-2]
-                    atr = float((s1["high"] - s1["low"]).iloc[-12:-2].mean())
-                    body = abs(float(bar["close"]) - float(bar["open"]))
-                    if atr > 0 and body > 0.5 * atr:
-                        b_lo, b_hi, b_cl, b_op = float(bar["low"]), float(bar["high"]), float(bar["close"]), float(bar["open"])
-                        bull = b_cl > b_op and b_cl > float(prev5["high"].max())
-                        bear = b_cl < b_op and b_cl < float(prev5["low"].min())
-                        if bull or bear:
-                            want = "BUY" if bull else "SELL"
-                            for (zd, zlo, zhi, src) in zones:
-                                if zd == want and b_lo <= zhi and b_hi >= zlo:
-                                    sl = round((zlo - 1.5) if want == "BUY" else (zhi + 1.5), 2)
-                                    risk = max(abs(b_cl - sl), 1.0)
-                                    tp2 = round((b_cl + 2.0 * risk) if want == "BUY" else (b_cl - 2.0 * risk), 2)
-                                    payload = {"active": True, "direction": want, "source": src, "entry": round(b_cl, 2), "sl": sl, "tp2": tp2}
-                                    if now_ts - float(_S1_REJ_STATE.get("ts", 0.0)) >= 60.0:
-                                        notify_windows_async(
-                                            f"⚡ S1 {want} REJECT ({src})",
-                                            f"{symbol} เข้า ~{b_cl:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
-                                        )
-                                    _S1_REJ_STATE["ts"] = now_ts
-                                    _S1_REJ_STATE["payload"] = payload
-                                    return payload
+        with MT5_LOCK:
+            t_now = datetime.now(timezone.utc)
+            ticks = mt5.copy_ticks_range(symbol, t_now - timedelta(seconds=35), t_now + timedelta(seconds=5), mt5.COPY_TICKS_ALL)
+        if ticks is not None and len(ticks) >= 12:
+            df = pd.DataFrame(ticks)
+            df["dt"] = pd.to_datetime(df["time"], unit="s", utc=True)
+            df["mid"] = 0.5 * (df["bid"] + df["ask"])
+            # 10s tick direction proxy
+            diffs = df["mid"].diff().dropna().tail(40)
+            up_n = int((diffs > 0).sum())
+            dn_n = int((diffs < 0).sum())
+            if up_n + dn_n > 0:
+                buy_pct = int(round(up_n / (up_n + dn_n) * 100))
+
+            s1 = df.set_index("dt")["mid"].resample("1s").ohlc().dropna()
+            if len(s1) >= 12:
+                bar = s1.iloc[-2]
+                prev5 = s1.iloc[-7:-2]
+                atr = float((s1["high"] - s1["low"]).iloc[-12:-2].mean())
+                b_lo, b_hi, b_cl, b_op = float(bar["low"]), float(bar["high"]), float(bar["close"]), float(bar["open"])
+                body = abs(b_cl - b_op)
+
+                # Compute nearest zone distance & whether inside a zone
+                for (zd, zlo, zhi, src) in zones:
+                    if b_lo <= zhi and b_hi >= zlo:
+                        in_zone_label = f"อยู่ในโซน {zd} ({src})"
+                        nearest_dist = 0.0
+                        break
+                    dist = min(abs(b_cl - zlo), abs(b_cl - zhi))
+                    if nearest_dist is None or dist < nearest_dist:
+                        nearest_dist = round(dist, 1)
+
+                bull = atr > 0 and body > 0.5 * atr and b_cl > b_op and b_cl > float(prev5["high"].max())
+                bear = atr > 0 and body > 0.5 * atr and b_cl < b_op and b_cl < float(prev5["low"].min())
+                if bull:
+                    s1_mss_state = "BULL"
+                elif bear:
+                    s1_mss_state = "BEAR"
+
+                if bull or bear:
+                    want = "BUY" if bull else "SELL"
+                    for (zd, zlo, zhi, src) in zones:
+                        if zd == want and b_lo <= zhi and b_hi >= zlo:
+                            sl = round((zlo - 1.5) if want == "BUY" else (zhi + 1.5), 2)
+                            risk = max(abs(b_cl - sl), 1.0)
+                            tp2 = round((b_cl + 2.0 * risk) if want == "BUY" else (b_cl - 2.0 * risk), 2)
+                            payload = {
+                                "active": True, "direction": want, "source": src,
+                                "entry": round(b_cl, 2), "sl": sl, "tp2": tp2,
+                                "s1_mss": s1_mss_state, "buy_pct": buy_pct,
+                            }
+                            if now_ts - float(_S1_REJ_STATE.get("ts", 0.0)) >= 60.0:
+                                notify_windows_async(
+                                    f"⚡ S1 {want} REJECT ({src})",
+                                    f"{symbol} เข้า ~{b_cl:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
+                                )
+                            _S1_REJ_STATE["ts"] = now_ts
+                            _S1_REJ_STATE["payload"] = payload
+                            return payload
     except Exception:
         pass
-    # Keep showing last valid signal for 60s before hiding
     if prev_p and (now_ts - float(_S1_REJ_STATE.get("ts", 0.0))) < 60.0:
         return prev_p
-    return {"active": False, "zones_count": len(zones) if "zones" in locals() else 0}
+    return {
+        "active": False,
+        "zones_count": len(zones),
+        "in_zone_label": in_zone_label,
+        "nearest_dist": nearest_dist,
+        "s1_mss": s1_mss_state,
+        "buy_pct": buy_pct,
+    }
 
 
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
