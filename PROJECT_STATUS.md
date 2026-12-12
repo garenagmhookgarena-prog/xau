@@ -14,8 +14,9 @@
   - อัปเกรด `_compute_active_tf_sig` ใน `app/footprint_dashboard.py` ให้คำนวณ **Internal POC** (`ใต้แท่ง BASE 0-35%` / `ปลายแท่ง TIP 65-100% รอกวาด` / `กลางแท่ง MID 35-65%`), จุดคาดการณ์รีเทส **High–Low Range (`50%`, `60%–61.8%`, `80%`)**, แผน **SL / TP1 (1:1.5 Partial 50%+BE) / TP2 (1:2.0 + Trail H4)**, การยืนยัน **H6/H8/D1**, และตัด `PAT3-2` อ่อนออกจาก H4
   - สร้างหน้าต่างแจ้งรายละเอียดพร้อมเสียง **Window 1 (`/sig_alert`)** (`app/engines/sig_alert_page.py`) เด้งคู่อัตโนมัติกับหน้าจอกราฟปกติเมื่อเกิด H4 SIG ใหม่ + ปุ่ม `📢 หน้าต่าง SIG` บน Toolbar
   - สร้างโมดูล **`app/engines/email_notifier.py`** ส่งแจ้งเตือนอัตโนมัติผ่าน **iCloud Mail (`smtp.mail.me.com:587`) / Gmail / Custom SMTP** พร้อมฟอร์มตั้งค่าและปุ่มทดสอบส่งอีเมลใน `/sig_alert`
-  - สร้างโมดูล **`app/engines/maepla_frames.py`** + ปุ่ม **`📏 กรอบวัน+ปลายไส้`** วาดกรอบวัน `07:00 ±$5`, เส้นประ `ATH`, กรอบปลายไส้สัมผัสหลายจุด + วงกลมส้ม, จุดเช็ค `H1`, เส้น `0/5` ภายในกรอบ H4 SIG, และช่องปรับสีกรอบ SIG/เส้น `0/5` เองได้สดๆ (จำค่าใน `localStorage`)
-  - บันทึกคู่มือสูตรวิจัยไว้ที่ `docs/h4_sig_filter_playbook.md` และ `docs/maepla-greenpen-research/`
+  - สร้างโมดูล **`app/engines/maepla_frames.py`** + ปุ่ม **`📏 กรอบวัน+ปลายไส้`** วาดกรอบวัน `07:00 ±$5`, เส้นประ `ATH`, กรอบปลายไส้สัมผัสหลายจุด + วงกลมส้ม, จุดเช็ค `H1`, แนวรับ–ต้านย่อย `H1 (7-14 จุด)`, เส้น `0/5` ภายในกรอบ H4 SIG, และช่องปรับสีกรอบ SIG/เส้น `0/5` เองได้สดๆ (จำค่าใน `localStorage`)
+  - สร้างเอนจินวงจรกราฟ 8 สถานะ **`app/engines/chart_cycle.py`** (`D1` + `H4`: `SW / BREAKOUT / RUN_EARLY / RUN_MID / EXHAUSTED / REST_CONT / REST_DOJI / REST_REV`) + อัปเกรด H4/D1 SIG เป็นสูตร `Class A ≥ 50%` + วัด TP1/TP2 จาก **ปลายไส้หลังซิก (`anchor_price`)** + ชี้เป้า **`⭐ เส้น 0/5 หลัก`** ด้วยความหนาแน่นปลายไส้ซ้ายมือ (`D1×4 + H1×1`) + ตัวจับ **M5/M15 Frame Brake** แจ้งเตือนครบ 4 ช่องทาง
+  - บันทึกคู่มือสูตรวิจัยไว้ที่ `docs/h4_sig_filter_playbook.md` และ `docs/maepla-greenpen-research/CHART_CYCLE_STATE_MACHINE.md`
 - **Market Structure (`MSS`) & แจ้งเตือน Windows:**
   - แก้ `engines/market_structure.py` ให้ emit `MSS` ครบทุกจุดกลับโครงสร้าง (ตัด `CHoCH` ออก) และแก้ `footprint_dashboard.py` + `standalone_app.py` ให้เด้งแจ้งเตือน MSS ผ่าน Windows ได้ (ผ่าน 62 unit tests)
 - **แก้ `HTTP Error 404` ปุ่มถาม AI:**

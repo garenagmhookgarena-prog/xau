@@ -144,7 +144,7 @@ function playChime() {
   } catch (e) {}
 }
 
-function renderSig(s) {
+function renderSig(s, cc) {
   const dirEl = document.getElementById('dirBadge');
   const grEl = document.getElementById('gradeBadge');
   const box = document.getElementById('mainContent');
@@ -157,18 +157,35 @@ function renderSig(s) {
   const isBuy = s.direction === 'BUY';
   dirEl.className = 'badge ' + (isBuy ? 'buy' : 'sell');
   dirEl.textContent = `${s.symbol || 'XAUUSDm'} ${s.direction} ${s.sig_type || ''}`;
-  grEl.className = 'badge ' + (s.grade === 'A+' || s.grade === 'A' ? 'aplus' : (s.grade === 'C' ? 'bad' : 'warn'));
+  grEl.className = 'badge ' + (s.grade === 'A+' || s.grade === 'A' ? 'aplus' : (s.grade === 'C' || s.grade === 'BLOCK' ? 'bad' : 'warn'));
   grEl.textContent = `เกรด ${s.grade || '-'} · ${s.status || ''}`;
 
   const pocCls = s.poc_zone === 'BASE' ? 'base' : (s.poc_zone === 'MID' ? 'mid' : '');
   const pocBadgeCls = s.poc_zone === 'BASE' ? 'aplus' : (s.poc_zone === 'TIP' ? 'warn' : 'bad');
+  const cycleCard = cc && cc.d1 && cc.h4 ? `
+    <div class="card" style="border-color:rgba(56,189,248,0.5);">
+      <div class="card-title">🔄 วงจรกราฟ 8 สถานะ (D1 + H4 · Strictly Causal)</div>
+      <div style="font-size:12.5px;font-weight:700;color:#bae6fd;margin-bottom:6px;">${cc.summary_th || '-'}</div>
+      <div class="grid2">
+        <div class="kv">
+          <div class="k">D1 (${cc.d1.direction}) · วิ่ง ${Number(cc.d1.run_pts||0).toLocaleString()} จุด</div>
+          <div class="v" style="font-size:12.5px;color:#fcd34d;">${cc.d1.phase_th}</div>
+          <div class="k">เป้า 5k: <b>${cc.d1.tp1_price}</b> · 10k: <b>${cc.d1.tp2_price}</b></div>
+        </div>
+        <div class="kv">
+          <div class="k">H4 (${cc.h4.direction}) · ซิกค้ำซิกชุดที่ ${cc.h4.sig_stack_count || 0}</div>
+          <div class="v" style="font-size:12.5px;color:#67e8f9;">${cc.h4.phase_th}</div>
+          <div class="k">ไส้หลังซิก: <b>${s.anchor_price ?? s.post_wick}</b></div>
+        </div>
+      </div>
+    </div>` : '';
   const d1Banner = s.d1_note ? `
     <div class="card" style="border-color:${s.d1_blocked ? '#ef4444' : '#10b981'};background:${s.d1_blocked ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.10)'};">
       <div style="font-size:13px;font-weight:700;color:${s.d1_blocked ? '#fca5a5' : '#6ee7b7'};">${s.d1_note}</div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">กฎวงจร D1: &lt; 5,000 จุด ห้ามสวนเด็ดขาด · ถึง 5,000 จุด ($50) พักตัวสวนสั้นได้ · ครบ 10,000 จุด ($100) หมดแรงเต็มรอบ</div>
     </div>` : '';
 
-  box.innerHTML = d1Banner + `
+  box.innerHTML = d1Banner + cycleCard + `
     <div class="card">
       <div class="card-title">📊 ตำแหน่งวอลุ่มภายในแท่ง SIG (POC) & โครงสร้าง HTF</div>
       <div class="grid2">
@@ -189,19 +206,19 @@ function renderSig(s) {
     </div>
 
     <div class="card">
-      <div class="card-title">🎯 จุดคาดการณ์รีเทส (High–Low Range) · เวลาแท่ง ${s.sig_time_th || '-'}</div>
+      <div class="card-title">🎯 จุดเข้า Class A (เส้น 0/5 ปลายไส้ซ้ายมือ + รอ M5/M15 สับสียืนกรอบ) · ${s.sig_time_th || '-'}</div>
       <div class="grid2">
         <div class="kv hl">
-          <div class="k">⭐ โซนรีเทสหลัก (60% – 61.8%)</div>
-          <div class="v" style="color:${isBuy ? '#67e8f9' : '#fdba74'};">${s.retest_60 ?? '-'} – ${s.retest_618 ?? '-'}</div>
+          <div class="k">⭐ เส้น 0/5 หลัก (คะแนนปลายไส้ซ้าย: ${s.target_05_score ?? 0})</div>
+          <div class="v" style="color:#fde047;">${s.target_05_main ?? s.retest_60 ?? '-'}</div>
         </div>
         <div class="kv">
-          <div class="k">รีเทส 50% (ขอบบนโซน)</div>
-          <div class="v">${s.retest_50 ?? '-'}</div>
+          <div class="k">🔹 เส้น 0/5 สำรอง (Re-entry ไม้ 2)</div>
+          <div class="v" style="color:#7dd3fc;">${s.target_05_backup ?? '-'}</div>
         </div>
         <div class="kv">
-          <div class="k">รอกวาดลึก 80% (สำหรับ POC ปลายแท่ง)</div>
-          <div class="v" style="color:#fcd34d;">${s.retest_80 ?? '-'}</div>
+          <div class="k">โซนรีเทส 60% – 61.8% (High–Low)</div>
+          <div class="v" style="font-size:13.5px;color:${isBuy ? '#67e8f9' : '#fdba74'};">${s.retest_60 ?? '-'} – ${s.retest_618 ?? '-'}</div>
         </div>
         <div class="kv">
           <div class="k">ปลายไส้แนวพังกรอบ (Invalidation)</div>
@@ -211,19 +228,19 @@ function renderSig(s) {
     </div>
 
     <div class="card">
-      <div class="card-title">🛡️ แผนบริหารไม้กันขายหมู (SL / Partial 50% + BE + Trail H4)</div>
+      <div class="card-title">🛡️ แผน SL / กันทุน BE / TP จากไส้หลังซิก (${s.anchor_price ?? s.post_wick})</div>
       <div class="grid2">
         <div class="kv">
-          <div class="k">Stop Loss (ปลายไส้ ± 0.15 ATR)</div>
-          <div class="v" style="color:#f87171;">${s.sl_price ?? '-'}</div>
+          <div class="k">SL กรอบ 300 จุด ($3) / SL ปลายไส้</div>
+          <div class="v" style="color:#f87171;">${s.sl_frame_price ?? '-'} <span style="font-size:11px;color:var(--muted);">(${s.sl_price ?? '-'})</span></div>
         </div>
         <div class="kv">
-          <div class="k">TP1 (RR 1:1.5 · ปิด 50% + กันทุน BE)</div>
+          <div class="k">TP1 (1,500 จุด · ปิด 50% + ล็อก SL +300)</div>
           <div class="v" style="color:#34d399;">${s.tp1_price ?? '-'}</div>
         </div>
       </div>
       <div class="kv" style="margin-top:8px;">
-        <div class="k">TP2 (RR 1:2.0 = ${s.tp2_price ?? '-'}) · <b>อีก 50% ที่เหลือปล่อยรัน Trailing SL ตาม Low/High ของ 2 แท่ง H4 ล่าสุด</b></div>
+        <div class="k">TP2 (3,000 จุด = <b>${s.tp2_price ?? '-'}</b>) · <b>กันทุน BE +$1 เมื่อปิดยืนกรอบ +$5 ถัดไป · วินัย: แพ้ 3 SL/วัน หยุด!</b></div>
       </div>
     </div>
   `;
@@ -234,7 +251,7 @@ async function fetchSig(forceSound) {
     const r = await fetch('/api/sig_latest');
     const j = await r.json();
     const s = j.h4_sig || null;
-    renderSig(s);
+    renderSig(s, j.chart_cycle || null);
     if (s && s.sig_time && (s.sig_time !== lastSigTime || forceSound)) {
       const isNew = lastSigTime !== 0 && s.sig_time !== lastSigTime;
       lastSigTime = s.sig_time;

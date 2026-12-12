@@ -2773,26 +2773,29 @@ function renderAll() {
       ctx.fillRect(x1, yTop, x2 - x1, boxH);
       ctx.strokeRect(x1, yTop, x2 - x1, boxH);
 
-      // 0 / 5 Grid Lines strictly inside H4 SIG zone [z_lo .. z_hi] (50% to post_wick — shallow <50% cut out!)
+      // 0 / 5 Grid Lines strictly inside H4 SIG zone [z_lo .. z_hi] + Class A Left-Side Wick Target Highlight
       {
         const gStart = Math.ceil(hs.z_lo / 5.0) * 5.0;
         const gEnd = Math.floor(hs.z_hi / 5.0) * 5.0;
-        const rLoBox = (Number.isFinite(hs.retest_60) && Number.isFinite(hs.retest_618)) ? Math.min(hs.retest_50, hs.retest_618) : hs.z_lo;
-        const rHiBox = (Number.isFinite(hs.retest_60) && Number.isFinite(hs.retest_618)) ? Math.max(hs.retest_50, hs.retest_618) : hs.z_hi;
         const c05 = state.sig05Col || '#facc15';
+        const main05 = Number.isFinite(hs.target_05_main) ? hs.target_05_main : null;
+        const bak05 = Number.isFinite(hs.target_05_backup) ? hs.target_05_backup : null;
         for (let gp = gStart; gp <= gEnd + 1e-6; gp += 5.0) {
           if (gp < lo || gp > hi) continue;
           const yg = yOf(gp);
-          const inCore = gp >= rLoBox - 0.5 && gp <= rHiBox + 0.5;
-          ctx.strokeStyle = inCore ? _hexToRgba(c05, 0.95) : _hexToRgba(c05, 0.45);
-          ctx.lineWidth = inCore ? 1.8 : 1.0;
-          ctx.setLineDash(inCore ? [] : [4, 4]);
+          const isMain = main05 !== null && Math.abs(gp - main05) <= 0.5;
+          const isBak = bak05 !== null && Math.abs(gp - bak05) <= 0.5;
+          ctx.strokeStyle = isMain ? _hexToRgba(c05, 0.98) : (isBak ? 'rgba(56,189,248,0.78)' : _hexToRgba(c05, 0.36));
+          ctx.lineWidth = isMain ? 2.0 : (isBak ? 1.35 : 0.9);
+          ctx.setLineDash(isMain ? [] : [4, 4]);
           ctx.beginPath(); ctx.moveTo(x1, yg); ctx.lineTo(x2, yg); ctx.stroke();
           ctx.setLineDash([]);
-          ctx.font = inCore ? '700 10.5px Tahoma, sans-serif' : '600 9.5px Tahoma, sans-serif';
-          ctx.fillStyle = inCore ? c05 : _hexToRgba(c05, 0.80);
-          const gLbl = inCore ? `⭐ 0/5 เป้าหมาย ${gp.toFixed(0)}` : `0/5 · ${gp.toFixed(0)}`;
-          ctx.fillText(gLbl, PW - (inCore ? 128 : 66), yg - 3);
+          ctx.font = isMain ? '700 10.5px Tahoma, sans-serif' : '600 9.5px Tahoma, sans-serif';
+          ctx.fillStyle = isMain ? c05 : (isBak ? '#7dd3fc' : _hexToRgba(c05, 0.72));
+          const gLbl = isMain
+            ? `⭐ 0/5 หลัก ${gp.toFixed(0)} (ซ้าย ${hs.target_05_score || 0})`
+            : (isBak ? `🔹 0/5 สำรอง ${gp.toFixed(0)}` : `0/5 · ${gp.toFixed(0)}`);
+          ctx.fillText(gLbl, PW - (isMain ? 156 : (isBak ? 116 : 64)), yg - 3);
         }
       }
 
@@ -3024,6 +3027,22 @@ function renderAll() {
         ctx.fillText(srLbl, 8, ys - 3);
       });
     }
+    ctx.restore();
+  }
+
+  // 3d. Compact 8-State Chart Cycle Pill (D1 + H4) at top-left when H4 SIG layer is active
+  if (state.layers.h4sig && state.bundle && state.bundle.chart_cycle && state.bundle.chart_cycle.summary_th) {
+    const cc = state.bundle.chart_cycle;
+    const pillTxt = `🔄 วงจรกราฟ: ${cc.summary_th}`;
+    ctx.save();
+    ctx.font = '600 11px Tahoma, sans-serif';
+    const ptw = Math.min(PW - 24, ctx.measureText(pillTxt).width + 18);
+    ctx.fillStyle = 'rgba(11,16,23,0.88)';
+    ctx.strokeStyle = 'rgba(56,189,248,0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(10, 32, ptw, 21, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#bae6fd';
+    ctx.fillText(pillTxt, 19, 46);
     ctx.restore();
   }
 
@@ -6098,6 +6117,40 @@ def _compute_htf_confirm(mt5: Any, symbol: str, as_of_ts: int, sig_dir: str) -> 
     return len(sig_aligned), all3_bias, note
 
 
+def _select_left_wick_05_targets(
+    mt5: Any, symbol: str, as_of_ts: int, lo_p: float, hi_p: float, sig_dir: str
+) -> tuple[float, int, float | None]:
+    """Class A Body-Collect 3-Part Target Selector: rank 0/5 lines inside SIG by Left-Side Wick Density (D1x4 + H1x1)."""
+    rng_p = max(hi_p - lo_p, 1e-6)
+    lo_b = (lo_p + 0.15 * rng_p) if sig_dir == "BUY" else (lo_p + 0.30 * rng_p)
+    hi_b = (hi_p - 0.30 * rng_p) if sig_dir == "BUY" else (hi_p - 0.15 * rng_p)
+    fallback = round((hi_p - 0.60 * rng_p) if sig_dir == "BUY" else (lo_p + 0.60 * rng_p), 2)
+    try:
+        r_d1 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_D1, 0, 70)
+        r_h1 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H1, 0, 160)
+        d1_cl = [r for r in (r_d1[:-1] if r_d1 is not None and len(r_d1) > 1 else []) if int(r["time"]) + 86400 <= as_of_ts][-60:]
+        h1_cl = [r for r in (r_h1[:-1] if r_h1 is not None and len(r_h1) > 1 else []) if int(r["time"]) + 3600 <= as_of_ts][-120:]
+
+        cands: list[tuple[int, float]] = []
+        lv = round(lo_b / 5.0) * 5.0
+        while lv <= hi_b + 1e-6:
+            if lo_b <= lv <= hi_b:
+                d1_hits = sum(1 for r in d1_cl if abs(float(r["low"]) - lv) <= 1.5 or abs(float(r["high"]) - lv) <= 1.5)
+                h1_hits = sum(1 for r in h1_cl if abs(float(r["low"]) - lv) <= 1.5 or abs(float(r["high"]) - lv) <= 1.5)
+                cands.append((4 * d1_hits + h1_hits, round(lv, 2)))
+            lv += 5.0
+        if cands:
+            cands.sort(key=lambda x: x[0], reverse=True)
+            main_sc, main_lv = cands[0]
+            # Backup Re-entry level: deeper 0/5 line toward post_wick
+            deeper = [lv for _sc, lv in cands[1:] if (lv < main_lv if sig_dir == "BUY" else lv > main_lv)]
+            backup_lv = deeper[0] if deeper else (cands[1][1] if len(cands) > 1 else None)
+            return main_lv, main_sc, backup_lv
+    except Exception:
+        pass
+    return fallback, 0, None
+
+
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
     """Find latest H4/D1 SIG using verified Mae Pla patterns + internal POC + High-Low 60% retest + H6/H8/D1 confirm."""
     import time
@@ -6140,36 +6193,39 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 sig_type = ""
                 b2 = abs(c[i - 2] - o[i - 2])
                 b1 = abs(c[i - 1] - o[i - 1])
-                # PAT3-1 (3-bar: Red -> Doji/small wick -> Green closes above Red1)
-                if c[i - 2] < o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] > o[i] and c[i] >= o[i - 2]:
+                mid1 = (o[i - 1] + c[i - 1]) / 2.0
+                mid0 = (o[i - 2] + c[i - 2]) / 2.0
+                # PAT3-1 (Class A: >= 50% close of Red1/Green1)
+                if c[i - 2] < o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] > o[i] and c[i] >= mid0:
                     sig_dir, sig_type = "BUY", "PAT3-1"
-                elif c[i - 2] > o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] < o[i] and c[i] <= o[i - 2]:
+                elif c[i - 2] > o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] < o[i] and c[i] <= mid0:
                     sig_dir, sig_type = "SELL", "PAT3-1"
                 # PAT3-2 skipped on H4 (empirically negative 8/8 filters in IS)
-                elif tf_name == "D1" and c[i - 2] < o[i - 2] and c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 2] and body >= 0.45 * atr:
+                elif tf_name == "D1" and c[i - 2] < o[i - 2] and c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= mid0 and body >= 0.45 * atr:
                     sig_dir, sig_type = "BUY", "PAT3-2"
-                elif tf_name == "D1" and c[i - 2] > o[i - 2] and c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 2] and body >= 0.45 * atr:
+                elif tf_name == "D1" and c[i - 2] > o[i - 2] and c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= mid0 and body >= 0.45 * atr:
                     sig_dir, sig_type = "SELL", "PAT3-2"
-                # PAT3-3 (3-bar: Red1 -> Green1 small -> Green2 closes above Red1)
-                elif c[i - 2] < o[i - 2] and c[i - 1] > o[i - 1] and c[i - 1] < o[i - 2] and c[i] > o[i] and c[i] >= o[i - 2]:
+                # PAT3-3 (Class A: 2 bars combined close >= 50% of bar0)
+                elif c[i - 2] < o[i - 2] and c[i - 1] > o[i - 1] and c[i - 1] < mid0 and c[i] > o[i] and c[i] >= mid0:
                     sig_dir, sig_type = "BUY", "PAT3-3"
-                elif c[i - 2] > o[i - 2] and c[i - 1] < o[i - 1] and c[i - 1] > o[i - 2] and c[i] < o[i] and c[i] <= o[i - 2]:
+                elif c[i - 2] > o[i - 2] and c[i - 1] < o[i - 1] and c[i - 1] > mid0 and c[i] < o[i] and c[i] <= mid0:
                     sig_dir, sig_type = "SELL", "PAT3-3"
-                # PAT2 (2-bar: Red -> Green engulfs Red, gap <= 0.5 * ATR)
-                elif c[i - 1] < o[i - 1] and c[i] > o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] >= o[i - 1]:
+                # PAT2 (Class A: 2-bar close >= 50% of prev bar body, gap <= 0.5 * ATR)
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] >= mid1:
                     sig_dir, sig_type = "BUY", "PAT2"
-                elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] <= o[i - 1]:
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] <= mid1:
                     sig_dir, sig_type = "SELL", "PAT2"
-                # PAT1 on D1 (strong wick rejection pinbar >= 50% wick & >= 0.8 ATR)
-                elif tf_name == "D1" and (min(o[i], c[i]) - l[i]) >= 0.50 * rng[i] and c[i] > o[i] and rng[i] >= 0.8 * atr:
+                # PAT1 on D1 (color-agnostic pinbar: wick >= 50% & >= 0.8 ATR)
+                elif tf_name == "D1" and (min(o[i], c[i]) - l[i]) >= 0.50 * rng[i] and (min(o[i], c[i]) - l[i]) > (h[i] - max(o[i], c[i])) and rng[i] >= 0.8 * atr:
                     sig_dir, sig_type = "BUY", "PAT1"
-                elif tf_name == "D1" and (h[i] - max(o[i], c[i])) >= 0.50 * rng[i] and c[i] < o[i] and rng[i] >= 0.8 * atr:
+                elif tf_name == "D1" and (h[i] - max(o[i], c[i])) >= 0.50 * rng[i] and (h[i] - max(o[i], c[i])) > (min(o[i], c[i]) - l[i]) and rng[i] >= 0.8 * atr:
                     sig_dir, sig_type = "SELL", "PAT1"
                 if not sig_dir:
                     continue
 
-                # High-Low Range Retest Levels (verified superior OOS vs Body 50%)
+                # High-Low Range Retest Levels + Class A Left-Side Wick 0/5 Target
                 post_wick = l[i] if sig_dir == "BUY" else h[i]
+                body_mid_sig = (o[i] + c[i]) / 2.0
                 retest_50 = (h[i] - 0.50 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.50 * rng[i])
                 retest_60 = (h[i] - 0.60 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.60 * rng[i])
                 retest_618 = (h[i] - 0.618 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.618 * rng[i])
@@ -6177,39 +6233,58 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 z_lo = post_wick if sig_dir == "BUY" else retest_50
                 z_hi = retest_50 if sig_dir == "BUY" else post_wick
 
-                # SL / TP1 (1:1.5 Partial 50% + BE) / TP2 (1:2.0 + Trail H4)
-                sl_price = (post_wick - 0.15 * atr) if sig_dir == "BUY" else (post_wick + 0.15 * atr)
-                risk_60 = max(abs(retest_60 - sl_price), 0.15 * atr)
-                tp1_price = (retest_60 + 1.5 * risk_60) if sig_dir == "BUY" else (retest_60 - 1.5 * risk_60)
-                tp2_price = (retest_60 + 2.0 * risk_60) if sig_dir == "BUY" else (retest_60 - 2.0 * risk_60)
+                target_05_main, target_05_score, target_05_backup = (
+                    _select_left_wick_05_targets(mt5, symbol, t[i] + bar_sec, l[i], h[i], sig_dir)
+                    if tf_name == "H4" else (round(retest_60, 2), 0, None)
+                )
 
-                broken = False
+                # Class A: Post-SIG Wick Anchor = Low/High of bar i+1 once closed (with Body 50% "ซิกชนซิก" check!)
+                anchor_price = post_wick
+                body50_violated = False
+                if i + 1 < n:
+                    if (sig_dir == "BUY" and c[i + 1] < body_mid_sig) or (sig_dir == "SELL" and c[i + 1] > body_mid_sig):
+                        body50_violated = True
+                    else:
+                        anchor_price = l[i + 1] if sig_dir == "BUY" else h[i + 1]
+
+                # SL (Frame $3 + Structural Post-Wick) & Class A Cycle TP1/TP2 from anchor_price
+                sl_frame_price = (target_05_main - 3.0) if sig_dir == "BUY" else (target_05_main + 3.0)
+                sl_price = (post_wick - 0.15 * atr) if sig_dir == "BUY" else (post_wick + 0.15 * atr)
+                cycle_t1_usd = 50.0 if tf_name == "D1" else 15.0    # D1 TP1 = 5,000 pts ($50), H4 TP1 = 1,500 pts ($15)
+                cycle_target_usd = 100.0 if tf_name == "D1" else 30.0  # D1 TP2 = 10,000 pts ($100), H4 TP2 = 3,000 pts ($30)
+                cycle_t1_price = (anchor_price + cycle_t1_usd) if sig_dir == "BUY" else (anchor_price - cycle_t1_usd)
+                cycle_target_price = (anchor_price + cycle_target_usd) if sig_dir == "BUY" else (anchor_price - cycle_target_usd)
+                tp1_price = cycle_t1_price
+                tp2_price = cycle_target_price
+
+                broken = body50_violated
                 expired = False
-                max_away = 0.0
+                max_away_close = 0.0
+                max_run_anchor = 0.0
                 for k in range(i + 1, n):
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
                         broken = True
                         break
                     away = (h[k] - c[i]) if sig_dir == "BUY" else (c[i] - l[k])
-                    if away > max_away:
-                        max_away = away
+                    if away > max_away_close:
+                        max_away_close = away
+                    r_anc = (h[k] - anchor_price) if sig_dir == "BUY" else (anchor_price - l[k])
+                    if r_anc > max_run_anchor:
+                        max_run_anchor = r_anc
                 if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
                     broken = True
                 # For D1, skip broken SIGs so we keep tracking the latest active unbroken D1 cycle!
                 if tf_name == "D1" and broken:
                     continue
                 cur_away = (float(rates[-1]["high"]) - c[i]) if sig_dir == "BUY" else (c[i] - float(rates[-1]["low"]))
-                cycle_run_usd = max(0.0, max(max_away, cur_away))
-                cycle_t1_usd = 50.0 if tf_name == "D1" else 15.0    # D1 TP1 = 5,000 pts ($50), H4 TP1 = 1,500 pts ($15)
-                cycle_target_usd = 100.0 if tf_name == "D1" else 30.0  # D1 TP2 = 10,000 pts ($100), H4 TP2 = 3,000 pts ($30)
-                cycle_t1_price = (c[i] + cycle_t1_usd) if sig_dir == "BUY" else (c[i] - cycle_t1_usd)
-                cycle_target_price = (c[i] + cycle_target_usd) if sig_dir == "BUY" else (c[i] - cycle_target_usd)
+                cur_run_anc = (float(rates[-1]["high"]) - anchor_price) if sig_dir == "BUY" else (anchor_price - float(rates[-1]["low"]))
+                cycle_run_usd = max(0.0, max(max_run_anchor, cur_run_anc))
                 cycle_run_pts = int(round(cycle_run_usd * 100.0))
                 cycle_rem_t1_pts = max(0, int(round((cycle_t1_usd - cycle_run_usd) * 100.0)))
                 cycle_rem_pts = max(0, int(round((cycle_target_usd - cycle_run_usd) * 100.0)))
                 cycle_hit_t1 = cycle_run_usd >= cycle_t1_usd
                 cycle_exhausted = cycle_run_usd >= cycle_target_usd
-                if cycle_run_usd >= 1.2 * atr:
+                if max(max_away_close, cur_away) >= 1.2 * atr:
                     expired = True
 
                 # Internal POC inside closed SIG bar + H6/H8/D1 causal confirmation
@@ -6267,6 +6342,11 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     "z_lo": round(z_lo, 2),
                     "z_hi": round(z_hi, 2),
                     "post_wick": round(post_wick, 2),
+                    "anchor_price": round(anchor_price, 2),
+                    "target_05_main": target_05_main,
+                    "target_05_score": target_05_score,
+                    "target_05_backup": target_05_backup,
+                    "sl_frame_price": round(sl_frame_price, 2),
                     "retest_50": round(retest_50, 2),
                     "retest_60": round(retest_60, 2),
                     "retest_618": round(retest_618, 2),
@@ -6432,24 +6512,45 @@ def _check_h4_m5_sniper_alert(symbol: str, h4_sig: dict[str, Any] | None, candle
         elif pc > po and c < o and c <= po and body > 0.6 * atr5:
             trig_name = "M5 Engulfing"
     if not trig_name:
+        # Class A Frame Brake on M5/M15: touch target 0/5 within Overlap $3 + color flip holding line!
+        if h4_sig.get("d1_blocked"):
+            return None
+        lv_cands = [v for v in (h4_sig.get("target_05_main"), h4_sig.get("target_05_backup")) if v is not None]
+        pb = candles[j - 1]
+        for lv in lv_cands:
+            lv_f = float(lv)
+            if sig_dir == "BUY":
+                touched = min(float(pb["low"]), float(b["low"])) <= lv_f + 0.35 and min(float(pb["low"]), float(b["low"])) >= lv_f - 3.0
+                flipped = (c > o) and (c >= lv_f)
+            else:
+                touched = max(float(pb["high"]), float(b["high"])) >= lv_f - 0.35 and max(float(pb["high"]), float(b["high"])) <= lv_f + 3.0
+                flipped = (c < o) and (c <= lv_f)
+            if touched and flipped:
+                trig_name = f"Frame Brake @ 0/5 ({lv_f:.0f})"
+                break
+    if not trig_name or h4_sig.get("d1_blocked"):
         return None
 
     if sig_dir == "BUY":
-        sl = round(min(float(candles[k]["low"]) for k in range(j - 4, j + 1)) - 0.3 * atr5, 2)
-        risk = max(c - sl, 0.5)
-        tp2 = round(c + 2.0 * risk, 2)
+        sl = round(float(h4_sig.get("sl_frame_price") or (min(float(candles[k]["low"]) for k in range(j - 4, j + 1)) - 0.3 * atr5)), 2)
+        tp2 = round(float(h4_sig.get("tp1_price") or (c + 15.0)), 2)
     else:
-        sl = round(max(float(candles[k]["high"]) for k in range(j - 4, j + 1)) + 0.3 * atr5, 2)
-        risk = max(sl - c, 0.5)
-        tp2 = round(c - 2.0 * risk, 2)
+        sl = round(float(h4_sig.get("sl_frame_price") or (max(float(candles[k]["high"]) for k in range(j - 4, j + 1)) + 0.3 * atr5)), 2)
+        tp2 = round(float(h4_sig.get("tp1_price") or (c - 15.0)), 2)
 
     bar_t = int(b["time"])
     if _LAST_SNIPER_ALERT.get(symbol) != bar_t:
         _LAST_SNIPER_ALERT[symbol] = bar_t
         notify_windows_async(
-            f"🎯 SNIPER {sig_dir}: H4 {h4_sig['sig_type']} + {trig_name}",
-            f"{symbol} เข้า ~{c:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
+            f"🎯 จุดเข้า {sig_dir}: H4 {h4_sig['sig_type']} + {trig_name}",
+            f"{symbol} เข้า ~{c:.2f} | SL กรอบ {sl:.2f} | TP1(1,500) {tp2:.2f}",
         )
+        try:
+            from engines.email_notifier import send_sig_email_async
+            send_sig_email_async(symbol, f"H4+{trig_name}", h4_sig)
+        except Exception:
+            pass
+        _open_sig_alert_window_async()
     return {"direction": sig_dir, "trigger": trig_name, "entry": round(c, 2), "sl": sl, "tp2": tp2, "time": bar_t}
 
 
@@ -6527,7 +6628,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             bundle["maepla_frames"] = compute_maepla_frames(SYMBOL)
                         except Exception:
                             bundle["maepla_frames"] = None
-                        if tf == "M5":
+                        try:
+                            from engines.chart_cycle import compute_mtf_chart_cycle
+                            bundle["chart_cycle"] = compute_mtf_chart_cycle(SYMBOL)
+                        except Exception:
+                            bundle["chart_cycle"] = None
+                        if tf in ("M5", "M15"):
                             bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
                                 SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
                             )
@@ -6591,6 +6697,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 with MT5_LOCK:
                     h4_s = _compute_active_tf_sig(SYMBOL, "H4")
                     d1_s = _compute_active_tf_sig(SYMBOL, "D1")
+                    try:
+                        from engines.chart_cycle import compute_mtf_chart_cycle
+                        cc = compute_mtf_chart_cycle(SYMBOL)
+                    except Exception:
+                        cc = None
                 if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") != "BROKEN":
                     h4_s = dict(h4_s)
                     d1_run = int(d1_s.get("cycle_run_pts", 0))
@@ -6609,7 +6720,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     else:
                         h4_s["d1_blocked"] = False
                         h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงครบ 10,000 จุดแล้ว ({d1_run:,} จุด) สวนได้"
-                self._send_json({"ok": True, "h4_sig": h4_s, "d1_sig": d1_s})
+                self._send_json({"ok": True, "h4_sig": h4_s, "d1_sig": d1_s, "chart_cycle": cc})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=500)
             return
