@@ -1,6 +1,6 @@
 # XAUUSD_AI_Suite — สถานะงานปัจจุบัน & บันทึกผลการวิจัย (Drive F Backup)
 
-> **อัปเดตล่าสุด:** 2026-12-12 11:56 (+07:00)  
+> **อัปเดตล่าสุด:** 2026-12-12 16:18 (+07:00)  
 > **โปรเจกต์:** `F:\XAUUSD_AI_Suite\app`  
 > **เซิร์ฟเวอร์ Dashboard:** `http://127.0.0.1:8765` (`standalone_app.py`)  
 > **Local LLM (Ollama):** `xauusd-zone-llm:latest`  
@@ -10,6 +10,12 @@
 ---
 
 ## 1. สิ่งที่แก้ไขและทำเสร็จแล้ว (Verified)
+- **อัปเกรดระบบ H4 SIG + POC ภายในแท่ง + เด้ง 2 หน้าจอ + แจ้งเตือน Email / iCloud Mail:**
+  - อัปเกรด `_compute_active_tf_sig` ใน `app/footprint_dashboard.py` ให้คำนวณ **Internal POC** (`ใต้แท่ง BASE 0-35%` / `ปลายแท่ง TIP 65-100% รอกวาด` / `กลางแท่ง MID 35-65%`), จุดคาดการณ์รีเทส **High–Low Range (`50%`, `60%–61.8%`, `80%`)**, แผน **SL / TP1 (1:1.5 Partial 50%+BE) / TP2 (1:2.0 + Trail H4)**, การยืนยัน **H6/H8/D1**, และตัด `PAT3-2` อ่อนออกจาก H4
+  - สร้างหน้าต่างแจ้งรายละเอียดพร้อมเสียง **Window 1 (`/sig_alert`)** (`app/engines/sig_alert_page.py`) เด้งคู่อัตโนมัติกับหน้าจอกราฟปกติเมื่อเกิด H4 SIG ใหม่ + ปุ่ม `📢 หน้าต่าง SIG` บน Toolbar
+  - สร้างโมดูล **`app/engines/email_notifier.py`** ส่งแจ้งเตือนอัตโนมัติผ่าน **iCloud Mail (`smtp.mail.me.com:587`) / Gmail / Custom SMTP** พร้อมฟอร์มตั้งค่าและปุ่มทดสอบส่งอีเมลใน `/sig_alert`
+  - สร้างโมดูล **`app/engines/maepla_frames.py`** + ปุ่ม **`📏 กรอบวัน+ปลายไส้`** วาดกรอบวัน `07:00 ±$5`, เส้นประ `ATH`, กรอบปลายไส้สัมผัสหลายจุด + วงกลมส้ม, จุดเช็ค `H1`, เส้น `0/5` ภายในกรอบ H4 SIG, และช่องปรับสีกรอบ SIG/เส้น `0/5` เองได้สดๆ (จำค่าใน `localStorage`)
+  - บันทึกคู่มือสูตรวิจัยไว้ที่ `docs/h4_sig_filter_playbook.md` และ `docs/maepla-greenpen-research/`
 - **Market Structure (`MSS`) & แจ้งเตือน Windows:**
   - แก้ `engines/market_structure.py` ให้ emit `MSS` ครบทุกจุดกลับโครงสร้าง (ตัด `CHoCH` ออก) และแก้ `footprint_dashboard.py` + `standalone_app.py` ให้เด้งแจ้งเตือน MSS ผ่าน Windows ได้ (ผ่าน 62 unit tests)
 - **แก้ `HTTP Error 404` ปุ่มถาม AI:**

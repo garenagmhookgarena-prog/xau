@@ -149,7 +149,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="tb-group" title="เช็กไส้ในของกรอบสะสม (Accumulation / AMD) ล่าสุดอันเดียว: แยกกวาดหลอก (LVN) vs พังจริง และลบบล็อกเก่าอัตโนมัติ">
       <button class="lyr-btn vp-pro active" id="btnVp" onclick="toggleLayer('vp', this)">📦 บล็อกเช็กกวาด/พัง</button>
       <button class="lyr-btn" onclick="activateFrvpTool()" title="ลากคลุมกรอบที่สนใจเอง 1 บล็อก (ลบบล็อกเก่าอัตโนมัติ)" style="color:#38bdf8;">🎯 ลากเช็กกรอบ</button>
-      <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG (5 รูปแบบ + แท่งนับ)" style="color:#fbbf24;">🧭 H4 SIG</button>
+      <button class="lyr-btn active" id="btnH4Sig" onclick="toggleLayer('h4sig', this)" title="กรอบ H4 SIG (POC + จุดรีเทส 60-61.8% + H6/H8/D1)" style="color:#fbbf24;">🧭 H4 SIG</button>
+      <button class="lyr-btn active" id="btnMpFrames" onclick="toggleLayer('mpFrames', this)" title="กรอบวัน 07:00 (±$5) + กรอบ ATH + กรอบปลายไส้สัมผัสหลายจุด + จุดเช็ค H1" style="color:#fde047;">📏 กรอบวัน+ปลายไส้</button>
+      <button class="lyr-btn" id="btnSigWin" onclick="openSigAlertWindow()" title="เปิดหน้าต่างแจ้งรายละเอียด H4 SIG พร้อมเสียง + ตั้งค่า Email / iCloud Mail" style="color:#38bdf8;">📢 หน้าต่าง SIG</button>
       <button class="lyr-btn" id="btnD1Sig" onclick="toggleLayer('d1sig', this)" title="กรอบ D1 SIG (5 รูปแบบ + แท่งนับ ภาพใหญ่รายวัน)" style="color:#c084fc;">🏛️ D1 SIG</button>
       <button class="lyr-btn" id="btnS1Rej" onclick="toggleS1Reject(this)" title="จับ S1 (1 วิ) MSS ยืนยันรีเจกชันใน AI Zone / H4 SIG" style="color:#4ade80;">⚡ S1 Reject</button>
       <button class="lyr-btn active" id="btnBlkAlert" onclick="toggleLayer('blkAlert', this)" title="เปิด/ปิด แจ้งเตือน Windows เมื่อกล่องสะสมเกิด SPRING / UTAD / พังจริง + MSS" style="color:#fbbf24;">🔔 เตือนกล่อง+MSS</button>
@@ -188,7 +190,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="lyr-btn" style="color:#60a5fa;" onclick="resetView()">Fit</button>
     </div>
     <button class="btn-green" style="background:linear-gradient(180deg,#dc2626,#991b1b);" onclick="clearDrawings()" title="ลบวัตถุที่วาดทั้งหมด">ลบเส้น</button>
-    <input type="color" id="gridColPick" value="#2a2e39" onchange="setGridColor(this.value)" title="ปรับสีเส้นกริด" style="width:26px;height:25px;padding:1px;cursor:pointer;vertical-align:middle;">
+    <input type="color" id="gridColPick" value="#2a2e39" onchange="setGridColor(this.value)" title="ปรับสีเส้นกริด" style="width:24px;height:24px;padding:1px;cursor:pointer;vertical-align:middle;">
+    <input type="color" id="sigBuyColPick" value="#22d3ee" oninput="setSigColor('buy', this.value)" title="ปรับสีกรอบ H4 SIG BUY" style="width:24px;height:24px;padding:1px;cursor:pointer;vertical-align:middle;">
+    <input type="color" id="sigSellColPick" value="#fb923c" oninput="setSigColor('sell', this.value)" title="ปรับสีกรอบ H4 SIG SELL" style="width:24px;height:24px;padding:1px;cursor:pointer;vertical-align:middle;">
+    <input type="color" id="sig05ColPick" value="#facc15" oninput="setSigColor('grid05', this.value)" title="ปรับสีเส้น 0/5 ในกรอบ SIG" style="width:24px;height:24px;padding:1px;cursor:pointer;vertical-align:middle;">
     <button class="lyr-btn active" id="btnToggleSide" onclick="toggleSidebar()" title="พับ/เปิดหน้าต่างมุมขวา">◨</button>
   </div>
 </header>
@@ -557,7 +562,7 @@ let state = {
   tf: 'M5',
   bundle: null,
   llmCsv: {},
-  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, d1sig: false, blkAlert: true, fp: false, spots: false },
+  layers: { heat: true, zones: true, signals: false, paExh: false, sqz200: true, struct: false, vpLines: false, vp: true, h4sig: true, mpFrames: true, d1sig: false, blkAlert: true, fp: false, spots: false },
   vpMode: 'accum_block',
   tool: 'cursor',
   viewStart: 0,
@@ -567,6 +572,9 @@ let state = {
   subMouseY: -1,
   selectedDrawing: -1,
   gridCol: localStorage.getItem('mza_grid_col') || '#2a2e39',
+  sigBuyCol: localStorage.getItem('mza_sig_buy_col') || '#22d3ee',
+  sigSellCol: localStorage.getItem('mza_sig_sell_col') || '#fb923c',
+  sig05Col: localStorage.getItem('mza_sig_05_col') || '#facc15',
   sidebarCollapsed: localStorage.getItem('mza_side_collapsed') === '1',
   dragging: false,
   dragAxisY: false,
@@ -1038,7 +1046,7 @@ function updateResIndCfg() {
 }
 function syncIndCheck(name, val) {
   state.layers[name] = val;
-  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', d1sig: 'btnD1Sig', blkAlert: 'btnBlkAlert', fp: 'btnFp' };
+  const btnMap = { heat: 'btnHeat', zones: 'btnZones', struct: 'btnStruct', vp: 'btnVp', h4sig: 'btnH4Sig', mpFrames: 'btnMpFrames', d1sig: 'btnD1Sig', blkAlert: 'btnBlkAlert', fp: 'btnFp' };
   const btn = document.getElementById(btnMap[name]);
   if (btn) btn.classList.toggle('active', val);
   renderAll();
@@ -2729,51 +2737,159 @@ function renderAll() {
     }
   }
 
-  // 3b. Active H4 SIG & D1 SIG Zones (CONFIRMED closed SIG + CountBar only)
+  // 3b. Active H4 SIG & D1 SIG Zones (CONFIRMED closed SIG + POC + Retest 60-61.8% + SL/TP1)
+  if (!window.openSigAlertWindow) {
+    window.openSigAlertWindow = function() {
+      fetch('/api/open_sig_window', { method: 'POST' }).catch(() => {});
+    };
+  }
+  if (state.bundle && state.bundle.h4_sig && state.bundle.h4_sig.status === 'CONFIRMED') {
+    const _st = state.bundle.h4_sig.sig_time;
+    if (_st && window._lastExpandedH4SigTime && window._lastExpandedH4SigTime !== _st) {
+      state.layers.h4sig = true;
+      const b = document.getElementById('btnH4Sig');
+      if (b) b.classList.add('active');
+    }
+    window._lastExpandedH4SigTime = _st;
+  }
   const _drawSigZone = (hs, tfLabel, accentBuy, accentSell, yOff) => {
-    if (!hs || hs.status !== 'CONFIRMED' || hs.z_hi < lo || hs.z_lo > hi) return;
+    if (!hs || hs.status !== 'CONFIRMED') return;
     const isBuy = hs.direction === 'BUY';
-    const yTop = yOf(Math.min(hi, hs.z_hi));
-    const yBot = yOf(Math.max(lo, hs.z_lo));
-    const boxH = Math.max(4, yBot - yTop);
     let startIdx = candles.findIndex(c => c.time >= hs.sig_time);
     if (startIdx < 0) startIdx = s;
     const x1 = Math.max(0, xOf(startIdx));
     const x2 = PW;
     if (x2 <= x1 + 4) return;
     ctx.save();
-    ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
-    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
-    ctx.lineWidth = 1.25;
-    ctx.setLineDash([6, 4]);
-    ctx.fillRect(x1, yTop, x2 - x1, boxH);
-    ctx.strokeRect(x1, yTop, x2 - x1, boxH);
-    if (hs.post_wick >= lo && hs.post_wick <= hi) {
-      const yInv = yOf(hs.post_wick);
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-      ctx.setLineDash([3, 3]);
-      ctx.beginPath();
-      ctx.moveTo(x1, yInv);
-      ctx.lineTo(x2, yInv);
-      ctx.stroke();
+    // Main zone box [post_wick, retest_50]
+    if (hs.z_hi >= lo && hs.z_lo <= hi) {
+      const yTop = yOf(Math.min(hi, hs.z_hi));
+      const yBot = yOf(Math.max(lo, hs.z_lo));
+      const boxH = Math.max(4, yBot - yTop);
+      ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
+      ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([6, 4]);
+      ctx.fillRect(x1, yTop, x2 - x1, boxH);
+      ctx.strokeRect(x1, yTop, x2 - x1, boxH);
+
+      // 0 / 5 Grid Lines strictly inside H4 SIG zone [z_lo .. z_hi] (50% to post_wick — shallow <50% cut out!)
+      {
+        const gStart = Math.ceil(hs.z_lo / 5.0) * 5.0;
+        const gEnd = Math.floor(hs.z_hi / 5.0) * 5.0;
+        const rLoBox = (Number.isFinite(hs.retest_60) && Number.isFinite(hs.retest_618)) ? Math.min(hs.retest_50, hs.retest_618) : hs.z_lo;
+        const rHiBox = (Number.isFinite(hs.retest_60) && Number.isFinite(hs.retest_618)) ? Math.max(hs.retest_50, hs.retest_618) : hs.z_hi;
+        const c05 = state.sig05Col || '#facc15';
+        for (let gp = gStart; gp <= gEnd + 1e-6; gp += 5.0) {
+          if (gp < lo || gp > hi) continue;
+          const yg = yOf(gp);
+          const inCore = gp >= rLoBox - 0.5 && gp <= rHiBox + 0.5;
+          ctx.strokeStyle = inCore ? _hexToRgba(c05, 0.95) : _hexToRgba(c05, 0.45);
+          ctx.lineWidth = inCore ? 1.8 : 1.0;
+          ctx.setLineDash(inCore ? [] : [4, 4]);
+          ctx.beginPath(); ctx.moveTo(x1, yg); ctx.lineTo(x2, yg); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = inCore ? '700 10.5px Tahoma, sans-serif' : '600 9.5px Tahoma, sans-serif';
+          ctx.fillStyle = inCore ? c05 : _hexToRgba(c05, 0.80);
+          const gLbl = inCore ? `⭐ 0/5 เป้าหมาย ${gp.toFixed(0)}` : `0/5 · ${gp.toFixed(0)}`;
+          ctx.fillText(gLbl, PW - (inCore ? 128 : 66), yg - 3);
+        }
+      }
+
+      // Highlighted 60% - 61.8% High-Low Expected Retest Band
+      if (Number.isFinite(hs.retest_60) && Number.isFinite(hs.retest_618)) {
+        const rHi = Math.max(hs.retest_60, hs.retest_618);
+        const rLo = Math.min(hs.retest_60, hs.retest_618);
+        if (rHi >= lo && rLo <= hi) {
+          const yr1 = yOf(Math.min(hi, rHi));
+          const yr2 = yOf(Math.max(lo, rLo));
+          ctx.fillStyle = isBuy ? _hexToRgba(state.sigBuyCol || '#22d3ee', 0.22) : _hexToRgba(state.sigSellCol || '#fb923c', 0.22);
+          ctx.fillRect(x1, yr1, x2 - x1, Math.max(3, yr2 - yr1));
+          ctx.setLineDash([]);
+          ctx.font = '600 10px Tahoma, sans-serif';
+          ctx.fillStyle = isBuy ? (state.sigBuyCol || '#67e8f9') : (state.sigSellCol || '#fdba74');
+          ctx.fillText(`🎯 รีเทส 60–61.8% (${hs.retest_60}–${hs.retest_618})`, x1 + 6, yr1 - 3);
+        }
+      }
+
+      // 80% Deep Sweep Line (especially important for TIP POC = ปลายแท่งรอกวาด)
+      if (Number.isFinite(hs.retest_80) && hs.poc_zone === 'TIP' && hs.retest_80 >= lo && hs.retest_80 <= hi) {
+        const y80 = yOf(hs.retest_80);
+        ctx.strokeStyle = 'rgba(251,191,36,0.75)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x1, y80); ctx.lineTo(x2, y80); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 10px Tahoma, sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(`⚡ รอกวาด 80% (${hs.retest_80})`, x1 + 6, y80 - 3);
+      }
+
+      // Internal POC line inside SIG candle
+      if (Number.isFinite(hs.poc_price) && hs.poc_price >= lo && hs.poc_price <= hi) {
+        const yPoc = yOf(hs.poc_price);
+        ctx.strokeStyle = hs.poc_zone === 'BASE' ? '#34d399' : (hs.poc_zone === 'TIP' ? '#facc15' : '#f87171');
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([8, 3]);
+        ctx.beginPath(); ctx.moveTo(x1, yPoc); ctx.lineTo(x2, yPoc); ctx.stroke();
+        ctx.setLineDash([]);
+        const pTag = hs.poc_zone === 'BASE' ? 'POC ใต้แท่ง (ฐานแน่น)' : (hs.poc_zone === 'TIP' ? 'POC ปลายแท่ง (รอกวาด)' : 'POC กลางแท่ง ⚠');
+        ctx.font = '700 10.5px Tahoma, sans-serif';
+        ctx.fillStyle = hs.poc_zone === 'BASE' ? '#6ee7b7' : (hs.poc_zone === 'TIP' ? '#fde047' : '#fca5a5');
+        ctx.fillText(`★ ${pTag} @ ${hs.poc_price}`, x1 + 6, yPoc - 4);
+      }
+
+      // Post-wick invalidation line
+      if (hs.post_wick >= lo && hs.post_wick <= hi) {
+        const yInv = yOf(hs.post_wick);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(x1, yInv); ctx.lineTo(x2, yInv); ctx.stroke();
+      }
+
+      // Top status badge
+      ctx.setLineDash([]);
+      const grTag = hs.grade ? `[${hs.grade}] ` : '';
+      const locTag = hs.at_key_zone ? ' · ★ที่โซน' : (hs.at_05 ? ' · 0/5' : '');
+      const htfTag = (hs.htf_note && hs.htf_note !== '-') ? ` · ${hs.htf_note}` : '';
+      const d1Tag = hs.d1_note ? ` · ${hs.d1_note}` : '';
+      const tag = `${grTag}${tfLabel} ${hs.direction} ${hs.sig_type}${locTag}${htfTag}${d1Tag}`;
+      ctx.font = '600 11px Tahoma, sans-serif';
+      const tw = ctx.measureText(tag).width + 14;
+      const bx = Math.max(x1 + 4, PW - tw - 8);
+      const by = Math.max(6, yTop - 20 + yOff);
+      ctx.fillStyle = isBuy ? accentBuy.bg : accentSell.bg;
+      ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx, by, tw, 18, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isBuy ? accentBuy.txt : accentSell.txt;
+      ctx.fillText(tag, bx + 7, by + 13);
     }
-    ctx.setLineDash([]);
-    const locTag = hs.at_key_zone ? ' · ★ที่โซน' : (hs.at_05 ? ' · 0/5' : '');
-    const d1Tag = hs.d1_note ? ` · ${hs.d1_note}` : '';
-    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type}${locTag}${d1Tag}`;
-    ctx.font = '600 11px Tahoma, sans-serif';
-    const tw = ctx.measureText(tag).width + 14;
-    const bx = Math.max(x1 + 4, PW - tw - 8);
-    const by = Math.max(6, yTop - 20 + yOff);
-    ctx.fillStyle = isBuy ? accentBuy.bg : accentSell.bg;
-    ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, tw, 18, 4);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isBuy ? accentBuy.txt : accentSell.txt;
-    ctx.fillText(tag, bx + 7, by + 13);
+
+    // SL & TP1 (1:1.5 Partial 50% + BE) reference lines
+    if (Number.isFinite(hs.sl_price) && hs.sl_price >= lo && hs.sl_price <= hi) {
+      const ySl = yOf(hs.sl_price);
+      ctx.strokeStyle = 'rgba(248,113,113,0.72)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, ySl); ctx.lineTo(x2, ySl); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '600 10px Tahoma, sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText(`SL ${hs.sl_price}`, PW - 72, ySl - 3);
+    }
+    if (Number.isFinite(hs.tp1_price) && hs.tp1_price >= lo && hs.tp1_price <= hi) {
+      const yTp = yOf(hs.tp1_price);
+      ctx.strokeStyle = 'rgba(52,211,153,0.72)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x1, yTp); ctx.lineTo(x2, yTp); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '600 10px Tahoma, sans-serif';
+      ctx.fillStyle = '#6ee7b7';
+      ctx.fillText(`TP1 (50%+BE) ${hs.tp1_price}`, PW - 138, yTp - 3);
+    }
     ctx.restore();
   };
   if (state.layers.h4sig && state.bundle) {
@@ -2790,10 +2906,12 @@ function renderAll() {
       }
     }
     if (h4Active) {
+      const cb = state.sigBuyCol || '#22d3ee';
+      const cs = state.sigSellCol || '#fb923c';
       _drawSigZone(
         h4Active, '🧭 H4',
-        { fill: 'rgba(34,211,238,0.09)', stroke: 'rgba(34,211,238,0.62)', bg: 'rgba(14,38,48,0.90)', txt: '#67e8f9' },
-        { fill: 'rgba(251,146,60,0.09)', stroke: 'rgba(251,146,60,0.62)', bg: 'rgba(48,28,16,0.90)', txt: '#fdba74' },
+        { fill: _hexToRgba(cb, 0.10), stroke: _hexToRgba(cb, 0.72), bg: 'rgba(14,24,34,0.92)', txt: cb },
+        { fill: _hexToRgba(cs, 0.10), stroke: _hexToRgba(cs, 0.72), bg: 'rgba(34,20,14,0.92)', txt: cs },
         0
       );
     }
@@ -2805,6 +2923,91 @@ function renderAll() {
       { fill: 'rgba(244,114,182,0.08)', stroke: 'rgba(244,114,182,0.60)', bg: 'rgba(54,22,38,0.90)', txt: '#fbcfe8' },
       -20
     );
+  }
+
+  // 3c. Mae Pla Reference Frames: Daily Frame (07:00 ±$5) + ATH + Multi-Touch Wick Frames + H1 Check Point
+  if (state.layers.mpFrames && state.bundle && state.bundle.maepla_frames) {
+    const mf = state.bundle.maepla_frames;
+    ctx.save();
+    // 1) Daily Frame (07:00 Thai ±$5)
+    if (mf.daily_frame) {
+      const df = mf.daily_frame;
+      let dfStartX = 0;
+      const dIdx = candles.findIndex(c => c.time >= df.day_time);
+      if (dIdx >= 0) dfStartX = Math.max(0, xOf(dIdx));
+      const dfLines = [
+        { p: df.upper, lbl: `กรอบวันบน ${df.upper.toFixed(0)}`, dash: [], col: 'rgba(250,204,21,0.72)' },
+        { p: df.mid,   lbl: `กลางวัน 0/5 ${df.mid.toFixed(0)}`, dash: [5, 4], col: 'rgba(250,204,21,0.45)' },
+        { p: df.lower, lbl: `กรอบวันล่าง ${df.lower.toFixed(0)}`, dash: [], col: 'rgba(250,204,21,0.72)' },
+      ];
+      dfLines.forEach(item => {
+        if (item.p < lo || item.p > hi) return;
+        const yy = yOf(item.p);
+        ctx.strokeStyle = item.col;
+        ctx.lineWidth = item.dash.length ? 1 : 1.3;
+        ctx.setLineDash(item.dash);
+        ctx.beginPath(); ctx.moveTo(dfStartX, yy); ctx.lineTo(PW, yy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 10px Tahoma, sans-serif';
+        ctx.fillStyle = '#fde047';
+        ctx.fillText(item.lbl, Math.max(dfStartX + 4, PW - 118), yy - 3);
+      });
+    }
+    // 2) ATH Line (white dashed)
+    if (Number.isFinite(mf.ath) && mf.ath >= lo && mf.ath <= hi) {
+      const yAth = yOf(mf.ath);
+      ctx.strokeStyle = 'rgba(248,250,252,0.78)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(0, yAth); ctx.lineTo(PW, yAth); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '700 11px Tahoma, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`ATH ${mf.ath.toFixed(2)}`, PW - 92, yAth - 4);
+    }
+    // 3) Multi-Touch Wick-Tip Frames + orange highlight circles
+    if (Array.isArray(mf.wick_frames)) {
+      mf.wick_frames.forEach(wf => {
+        if (!wf || wf.price < lo || wf.price > hi) return;
+        const yw = yOf(wf.price);
+        ctx.strokeStyle = 'rgba(203,213,225,0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(0, yw); ctx.lineTo(PW, yw); ctx.stroke();
+        // Draw orange circles where visible candles touched this wick level
+        if (Array.isArray(wf.touch_times)) {
+          wf.touch_times.forEach(tt => {
+            const ci = candles.findIndex(c => Math.abs(c.time - tt) <= 14400);
+            if (ci >= s && ci <= e) {
+              const cx = xOf(ci);
+              ctx.beginPath();
+              ctx.arc(cx, yw, 12, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(245,158,11,0.20)';
+              ctx.strokeStyle = 'rgba(251,191,36,0.78)';
+              ctx.lineWidth = 1.2;
+              ctx.fill();
+              ctx.stroke();
+            }
+          });
+        }
+        ctx.font = '600 10px Tahoma, sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(`กรอบปลายไส้ (${wf.touches} จุด) ${wf.price.toFixed(1)}`, PW - 165, yw - 4);
+      });
+    }
+    // 4) H1 Check Point
+    if (mf.h1_check && mf.h1_check.price >= lo && mf.h1_check.price <= hi) {
+      const yh1 = yOf(mf.h1_check.price);
+      const isBuyH1 = mf.h1_check.direction === 'BUY';
+      ctx.strokeStyle = isBuyH1 ? 'rgba(52,211,153,0.72)' : 'rgba(248,113,113,0.72)';
+      ctx.lineWidth = 1.15;
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(0, yh1); ctx.lineTo(PW, yh1); ctx.stroke();
+      ctx.font = '600 10px Tahoma, sans-serif';
+      ctx.fillStyle = isBuyH1 ? '#6ee7b7' : '#fca5a5';
+      ctx.fillText(`${mf.h1_check.label || 'จุดเช็ค H1'} ${mf.h1_check.price.toFixed(1)}`, PW - 135, yh1 - 3);
+    }
+    ctx.restore();
   }
 
   // 4. Market Structure Layer (TradingView SMC style: 1 line + 1 centered label per swing level)
@@ -4730,6 +4933,21 @@ window.addEventListener('keydown', ev => {
   }
 });
 
+function _hexToRgba(hex, alpha) {
+  const h = String(hex || '#22d3ee').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const n = parseInt(full, 16);
+  if (!Number.isFinite(n)) return `rgba(34,211,238,${alpha})`;
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+function setSigColor(kind, hex) {
+  if (kind === 'buy') { state.sigBuyCol = hex || '#22d3ee'; localStorage.setItem('mza_sig_buy_col', state.sigBuyCol); }
+  else if (kind === 'sell') { state.sigSellCol = hex || '#fb923c'; localStorage.setItem('mza_sig_sell_col', state.sigSellCol); }
+  else if (kind === 'grid05') { state.sig05Col = hex || '#facc15'; localStorage.setItem('mza_sig_05_col', state.sig05Col); }
+  scheduleRender();
+}
+
 function setGridColor(hex) {
   state.gridCol = hex || '#2a2e39';
   localStorage.setItem('mza_grid_col', state.gridCol);
@@ -4757,6 +4975,12 @@ function toggleSidebar() {
 document.addEventListener('DOMContentLoaded', () => {
   const gp = document.getElementById('gridColPick');
   if (gp) gp.value = state.gridCol;
+  const sbp = document.getElementById('sigBuyColPick');
+  if (sbp) sbp.value = state.sigBuyCol;
+  const ssp = document.getElementById('sigSellColPick');
+  if (ssp) ssp.value = state.sigSellCol;
+  const s05 = document.getElementById('sig05ColPick');
+  if (s05) s05.value = state.sig05Col;
   const vpm = document.getElementById('vpModeSel');
   if (vpm) vpm.value = state.vpMode || 'structure';
   applySidebarState();
@@ -5712,9 +5936,155 @@ def _check_s1_reject(symbol: str) -> dict[str, Any]:
     }
 
 
+def _open_sig_alert_window_async(url: str = "http://127.0.0.1:8765/sig_alert") -> None:
+    """Launch Window 1 (compact SIG Alert Detail popup with sound) alongside the main chart window."""
+    def _launch() -> None:
+        import os as _os
+        import subprocess as _sp
+        import webbrowser as _wb
+        from pathlib import Path as _Path
+        profile_dir = _Path(__file__).resolve().parent / "cache" / "sig_alert_window_profile"
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        candidates = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        ]
+        for exe in candidates:
+            if _os.path.exists(exe):
+                try:
+                    _sp.Popen([
+                        exe,
+                        f"--app={url}",
+                        f"--user-data-dir={profile_dir}",
+                        "--window-size=500,740",
+                        "--window-position=40,40",
+                        "--no-first-run",
+                    ])
+                    return
+                except Exception:
+                    pass
+        try:
+            _wb.open(url)
+        except Exception:
+            pass
+    threading.Thread(target=_launch, daemon=True).start()
+
+
+def _compute_sig_internal_poc(
+    mt5: Any, symbol: str, sig_time: int, bar_sec: int, lo_p: float, hi_p: float, sig_dir: str
+) -> tuple[float, float, str, str, str]:
+    """Compute strictly causal internal POC inside closed SIG bar from M15 (or M5) sub-bars."""
+    rng_p = max(hi_p - lo_p, 1e-6)
+    mid_p = (lo_p + hi_p) / 2.0
+    try:
+        from datetime import datetime as _dt, timezone as _tz
+        sub_tf = mt5.TIMEFRAME_M15 if bar_sec <= 14400 else mt5.TIMEFRAME_H1
+        t0 = _dt.fromtimestamp(sig_time, tz=_tz.utc)
+        t1 = _dt.fromtimestamp(sig_time + bar_sec, tz=_tz.utc)
+        sub_rates = mt5.copy_rates_range(symbol, sub_tf, t0, t1)
+        if sub_rates is not None and len(sub_rates) >= 4:
+            bins = [0.0] * 10
+            for r in sub_rates:
+                rt = int(r["time"])
+                if rt < sig_time or rt >= sig_time + bar_sec:
+                    continue
+                typ = (float(r["high"]) + float(r["low"]) + float(r["close"])) / 3.0
+                pos = ((typ - lo_p) / rng_p) if sig_dir == "BUY" else ((hi_p - typ) / rng_p)
+                b = max(0, min(9, int(pos * 10.0)))
+                bins[b] += float(r["tick_volume"])
+            tot_v = sum(bins)
+            if tot_v > 0:
+                poc_bin = max(range(10), key=lambda k: bins[k])
+                poc_pct = (poc_bin + 0.5) * 10.0  # 0%=base/post_wick, 100%=tip/close end
+                poc_price = (lo_p + (poc_pct / 100.0) * rng_p) if sig_dir == "BUY" else (hi_p - (poc_pct / 100.0) * rng_p)
+                if poc_pct < 35.0:
+                    return (
+                        round(poc_price, 2),
+                        round(poc_pct, 1),
+                        "BASE",
+                        "ใต้แท่ง/ฐานแท่ง (ฐานแน่น · ผลักไกล)",
+                        "ฐานแน่น แทบไม่กวาดไส้ ดักรับโซน 50%–60% ได้เลย ลุ้นผลักไกล (~2.25 ATR)",
+                    )
+                if poc_pct >= 65.0:
+                    return (
+                        round(poc_price, 2),
+                        round(poc_pct, 1),
+                        "TIP",
+                        "ปลายแท่ง (รอกวาด 60–80% / ไส้)",
+                        "ห้ามไล่ราคาปิด! รอกวาดลึก 60%–80% หรือแฉลบปลายไส้แล้วดึงกลับ (M5 MSS) ค่อยเข้า",
+                    )
+                return (
+                    round(poc_price, 2),
+                    round(poc_pct, 1),
+                    "MID",
+                    "กลางแท่ง (⚠ สู้กันไม่ขาด)",
+                    "วอลุ่มกองกลางแท่ง (สถิติอ่อน) ต้องรอยืนยัน M5 MSS ชัดเจนก่อนเข้าเท่านั้น",
+                )
+    except Exception:
+        pass
+    return (round(mid_p, 2), 50.0, "MID", "กลางแท่ง (ข้อมูลย่อยไม่พอ)", "รอรีเทสโซน 60%–61.8% + M5 MSS")
+
+
+def _compute_htf_confirm(mt5: Any, symbol: str, as_of_ts: int, sig_dir: str) -> tuple[int, bool, str]:
+    """Strictly causal H6 / H8 / D1 confirmation using only closed HTF bars (close_time <= as_of_ts)."""
+    tfs = [
+        ("H6", mt5.TIMEFRAME_H6, 21600),
+        ("H8", mt5.TIMEFRAME_H8, 28800),
+        ("D1", mt5.TIMEFRAME_D1, 86400),
+    ]
+    sig_aligned: list[str] = []
+    bias_aligned: list[str] = []
+    for name, tf_c, sec in tfs:
+        try:
+            rr = mt5.copy_rates_from_pos(symbol, tf_c, 0, 28)
+            if rr is None or len(rr) < 12:
+                continue
+            closed = [r for r in rr[:-1] if int(r["time"]) + sec <= as_of_ts]
+            if len(closed) < 6:
+                continue
+            # 5-bar structure bias
+            last5 = closed[-5:]
+            mid5 = (max(float(r["high"]) for r in last5) + min(float(r["low"]) for r in last5)) / 2.0
+            b_dir = "BUY" if float(closed[-1]["close"]) >= mid5 else "SELL"
+            if b_dir == sig_dir:
+                bias_aligned.append(name)
+            # Active unbroken PAT2/PAT3 SIG in last 6 closed bars
+            c_n = len(closed)
+            for j in range(c_n - 1, max(c_n - 7, 2), -1):
+                o0, h0, l0, c0 = float(closed[j]["open"]), float(closed[j]["high"]), float(closed[j]["low"]), float(closed[j]["close"])
+                o1, c1 = float(closed[j - 1]["open"]), float(closed[j - 1]["close"])
+                rng0 = max(h0 - l0, 1e-6)
+                sd = ""
+                if c1 < o1 and c0 > o0 and abs(c0 - o0) / rng0 >= 0.45 and c0 >= o1:
+                    sd = "BUY"
+                elif c1 > o1 and c0 < o0 and abs(c0 - o0) / rng0 >= 0.45 and c0 <= o1:
+                    sd = "SELL"
+                if sd:
+                    pw = l0 if sd == "BUY" else h0
+                    brk = any((sd == "BUY" and float(closed[k]["close"]) < pw) or (sd == "SELL" and float(closed[k]["close"]) > pw) for k in range(j + 1, c_n))
+                    if not brk:
+                        if sd == sig_dir:
+                            sig_aligned.append(name)
+                        break
+        except Exception:
+            continue
+    all3_bias = len(bias_aligned) == 3
+    if all3_bias:
+        note = "🔥 H6+H8+D1 ตรงทางครบ 3 TF (ชุดใหญ่)"
+    elif sig_aligned:
+        note = f"✅ ตรงทาง {'+'.join(sig_aligned)}"
+    elif bias_aligned:
+        note = f"โครงสร้างตรง {'+'.join(bias_aligned)}"
+    else:
+        note = "สวน HTF (เก็บสั้นพอ)"
+    return len(sig_aligned), all3_bias, note
+
+
 def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] | None:
-    """Find latest H4/D1 SIG using Mae Pla PAT1/PAT2/PAT3 + Counting-Bar (closed bars only)."""
+    """Find latest H4/D1 SIG using verified Mae Pla patterns + internal POC + High-Low 60% retest + H6/H8/D1 confirm."""
     import time
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
     now = time.time()
     cache_key = f"{symbol}:{tf_name}"
     cached = _TF_SIG_CACHE.get(cache_key)
@@ -5726,8 +6096,8 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
 
         tf_const = mt5.TIMEFRAME_D1 if tf_name == "D1" else mt5.TIMEFRAME_H4
         bar_sec = 86400 if tf_name == "D1" else 14400
-        rates = mt5.copy_rates_from_pos(symbol, tf_const, 0, 40)
-        if rates is not None and len(rates) >= 18:
+        rates = mt5.copy_rates_from_pos(symbol, tf_const, 0, 45)
+        if rates is not None and len(rates) >= 22:
             # Closed bars only: 0 .. n-1 (index -1 is forming bar)
             n = len(rates) - 1
             o = [float(r["open"]) for r in rates[:n]]
@@ -5735,21 +6105,22 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
             l = [float(r["low"]) for r in rates[:n]]
             c = [float(r["close"]) for r in rates[:n]]
             t = [int(r["time"]) for r in rates[:n]]
+            v = [float(r["tick_volume"]) for r in rates[:n]]
             rng = [max(h[k] - l[k], 1e-6) for k in range(n)]
             cur_close = float(rates[-1]["close"])
 
             # Scan closed bars from newest (n-1) down — draw zone immediately once SIG candle itself closes!
-            for i in range(n - 1, 11, -1):
+            for i in range(n - 1, 19, -1):
                 atr = sum(rng[i - 10 : i]) / 10.0
+                vol_ma = sum(v[i - 20 : i]) / 20.0
+                vol_ratio = (v[i] / vol_ma) if vol_ma > 0 else 1.0
+                rng_atr = rng[i] / max(atr, 1e-6)
                 body = abs(c[i] - o[i])
                 body_pct = body / rng[i]
-                lw = min(o[i], c[i]) - l[i]
-                uw = h[i] - max(o[i], c[i])
                 gap_prev = abs(o[i] - c[i - 1])
 
                 sig_dir = ""
                 sig_type = ""
-                # Exact 5 Mae Pla PA/SIG patterns: PAT1, PAT2, PAT3-1, PAT3-2, PAT3-3
                 b2 = abs(c[i - 2] - o[i - 2])
                 b1 = abs(c[i - 1] - o[i - 1])
                 # PAT3-1 (3-bar: Red -> Doji/small wick -> Green closes above Red1)
@@ -5757,10 +6128,10 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     sig_dir, sig_type = "BUY", "PAT3-1"
                 elif c[i - 2] > o[i - 2] and b2 > 0.35 * atr and b1 <= 0.35 * rng[i - 1] and c[i] < o[i] and c[i] <= o[i - 2]:
                     sig_dir, sig_type = "SELL", "PAT3-1"
-                # PAT3-2 (3-bar: Red1 -> Red2 -> Green closes above Red1)
-                elif c[i - 2] < o[i - 2] and c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 2] and body >= 0.45 * atr:
+                # PAT3-2 skipped on H4 (empirically negative 8/8 filters in IS)
+                elif tf_name == "D1" and c[i - 2] < o[i - 2] and c[i - 1] < o[i - 1] and c[i] > o[i] and c[i] >= o[i - 2] and body >= 0.45 * atr:
                     sig_dir, sig_type = "BUY", "PAT3-2"
-                elif c[i - 2] > o[i - 2] and c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 2] and body >= 0.45 * atr:
+                elif tf_name == "D1" and c[i - 2] > o[i - 2] and c[i - 1] > o[i - 1] and c[i] < o[i] and c[i] <= o[i - 2] and body >= 0.45 * atr:
                     sig_dir, sig_type = "SELL", "PAT3-2"
                 # PAT3-3 (3-bar: Red1 -> Green1 small -> Green2 closes above Red1)
                 elif c[i - 2] < o[i - 2] and c[i - 1] > o[i - 1] and c[i - 1] < o[i - 2] and c[i] > o[i] and c[i] >= o[i - 2]:
@@ -5775,11 +6146,21 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if not sig_dir:
                     continue
 
-                # Draw zone immediately once SIG bar (i) has CLOSED (no 4-hour wait for next bar)
-                mid = (o[i] + c[i]) / 2.0
+                # High-Low Range Retest Levels (verified superior OOS vs Body 50%)
                 post_wick = l[i] if sig_dir == "BUY" else h[i]
-                z_lo = post_wick if sig_dir == "BUY" else mid
-                z_hi = mid if sig_dir == "BUY" else post_wick
+                retest_50 = (h[i] - 0.50 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.50 * rng[i])
+                retest_60 = (h[i] - 0.60 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.60 * rng[i])
+                retest_618 = (h[i] - 0.618 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.618 * rng[i])
+                retest_80 = (h[i] - 0.80 * rng[i]) if sig_dir == "BUY" else (l[i] + 0.80 * rng[i])
+                z_lo = post_wick if sig_dir == "BUY" else retest_50
+                z_hi = retest_50 if sig_dir == "BUY" else post_wick
+
+                # SL / TP1 (1:1.5 Partial 50% + BE) / TP2 (1:2.0 + Trail H4)
+                sl_price = (post_wick - 0.15 * atr) if sig_dir == "BUY" else (post_wick + 0.15 * atr)
+                risk_60 = max(abs(retest_60 - sl_price), 0.15 * atr)
+                tp1_price = (retest_60 + 1.5 * risk_60) if sig_dir == "BUY" else (retest_60 - 1.5 * risk_60)
+                tp2_price = (retest_60 + 2.0 * risk_60) if sig_dir == "BUY" else (retest_60 - 2.0 * risk_60)
+
                 broken = False
                 expired = False
                 max_away = 0.0
@@ -5796,6 +6177,26 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if max(max_away, cur_away) >= 1.2 * atr:
                     expired = True
 
+                # Internal POC inside closed SIG bar + H6/H8/D1 causal confirmation
+                poc_price, poc_pct, poc_zone, poc_label, entry_advice = _compute_sig_internal_poc(
+                    mt5, symbol, t[i], bar_sec, l[i], h[i], sig_dir
+                )
+                htf_sig_cnt, htf_big_push, htf_note = (
+                    _compute_htf_confirm(mt5, symbol, t[i] + bar_sec, sig_dir) if tf_name == "H4" else (0, False, "-")
+                )
+
+                # Quality grading per verified playbook
+                thai_dt = _dt.fromtimestamp(t[i], tz=_tz.utc) + _td(hours=7)
+                is_dead = thai_dt.hour in (3, 11)
+                if (not is_dead) and (rng_atr >= 1.0 or sig_type == "PAT3-1") and vol_ratio >= 1.1 and (htf_sig_cnt >= 1 or poc_zone in ("BASE", "TIP")):
+                    grade = "A+"
+                elif (not is_dead) and (rng_atr >= 1.0 or sig_type == "PAT3-1") and poc_zone != "MID":
+                    grade = "A"
+                elif is_dead or poc_zone == "MID":
+                    grade = "C"
+                else:
+                    grade = "B"
+
                 # Check #3: did SIG wick touch a key AI Zone or 0/5 round level?
                 at_key_zone = False
                 try:
@@ -5811,19 +6212,43 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                                     break
                 except Exception:
                     pass
-                # 0/5 grid check (within $1.2 of a price ending in 0 or 5)
                 rem5 = post_wick % 5.0
                 at_05 = (rem5 <= 1.2) or (5.0 - rem5 <= 1.2)
 
                 result = {
+                    "symbol": symbol,
+                    "tf": tf_name,
                     "direction": sig_dir,
                     "sig_type": sig_type,
+                    "grade": grade,
                     "status": "BROKEN" if broken else ("EXPIRED" if expired else "CONFIRMED"),
                     "sig_time": t[i],
+                    "sig_time_th": thai_dt.strftime("%Y-%m-%d %H:%M น."),
                     "active_from": t[i] + bar_sec,
+                    "sig_open": round(o[i], 2),
+                    "sig_high": round(h[i], 2),
+                    "sig_low": round(l[i], 2),
+                    "sig_close": round(c[i], 2),
                     "z_lo": round(z_lo, 2),
                     "z_hi": round(z_hi, 2),
                     "post_wick": round(post_wick, 2),
+                    "retest_50": round(retest_50, 2),
+                    "retest_60": round(retest_60, 2),
+                    "retest_618": round(retest_618, 2),
+                    "retest_80": round(retest_80, 2),
+                    "sl_price": round(sl_price, 2),
+                    "tp1_price": round(tp1_price, 2),
+                    "tp2_price": round(tp2_price, 2),
+                    "poc_price": poc_price,
+                    "poc_pct": poc_pct,
+                    "poc_zone": poc_zone,
+                    "poc_label": poc_label,
+                    "entry_advice": entry_advice,
+                    "vol_ratio": round(vol_ratio, 2),
+                    "rng_atr": round(rng_atr, 2),
+                    "is_dead": is_dead,
+                    "htf_note": htf_note,
+                    "htf_big_push": htf_big_push,
                     "at_key_zone": at_key_zone,
                     "at_05": at_05,
                 }
@@ -5837,9 +6262,16 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
         _LAST_NOTIFIED_SIG[cache_key] = sig_key
         if prev_key is not None and prev_key != sig_key:
             notify_windows_async(
-                f"🧭 {tf_name} {result['direction']} {result['sig_type']} · ยืนยันแล้ว (รอรีเทส)",
-                f"{symbol} กรอบ {result['z_lo']} - {result['z_hi']} | แนวพังกรอบ: {result['post_wick']}",
+                f"🧭 [{result['grade']}] {tf_name} {result['direction']} {result['sig_type']} · POC {result['poc_zone']}",
+                f"{symbol} รีเทส 60–61.8%: {result['retest_60']}–{result['retest_618']} | POC: {result['poc_price']} ({result['poc_label']})",
             )
+            try:
+                from engines.email_notifier import send_sig_email_async
+                send_sig_email_async(symbol, tf_name, result)
+            except Exception:
+                pass
+            if tf_name == "H4":
+                _open_sig_alert_window_async()
     return result
 
 
@@ -6033,6 +6465,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         bundle["h4_sig"] = h4_s
                         bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
                         bundle["d1_sig"] = d1_s
+                        try:
+                            from engines.maepla_frames import compute_maepla_frames
+                            bundle["maepla_frames"] = compute_maepla_frames(SYMBOL)
+                        except Exception:
+                            bundle["maepla_frames"] = None
                         if tf == "M5":
                             bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
                                 SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
@@ -6080,6 +6517,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/telegram_config":
             self._send_json(load_telegram_config())
+            return
+
+        if parsed.path == "/sig_alert":
+            from engines.sig_alert_page import SIG_ALERT_HTML
+            raw = SIG_ALERT_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+
+        if parsed.path == "/api/sig_latest":
+            try:
+                with MT5_LOCK:
+                    h4_s = _compute_active_tf_sig(SYMBOL, "H4")
+                self._send_json({"ok": True, "h4_sig": h4_s})
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=500)
+            return
+
+        if parsed.path == "/api/email_config":
+            from engines.email_notifier import load_email_config
+            self._send_json(load_email_config(mask_password=True))
             return
 
         if parsed.path == "/api/mss_alert_config":
@@ -6216,6 +6677,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "config": cfg})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=400)
+            return
+
+        if self.path == "/api/open_sig_window":
+            _open_sig_alert_window_async()
+            self._send_json({"ok": True})
+            return
+
+        if self.path == "/api/email_config":
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length).decode("utf-8", errors="ignore")
+            try:
+                from engines.email_notifier import save_email_config
+                cfg = save_email_config(json.loads(body or "{}"))
+                self._send_json({"ok": True, "config": cfg})
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=400)
+            return
+
+        if self.path == "/api/email_test":
+            try:
+                from engines.email_notifier import format_sig_email, load_email_config, send_email_sync
+                with MT5_LOCK:
+                    h4_s = _compute_active_tf_sig(SYMBOL, "H4")
+                if h4_s:
+                    subj, txt = format_sig_email(SYMBOL, "H4", h4_s)
+                    subj = "[TEST] " + subj
+                else:
+                    subj = f"[TEST] ทดสอบแจ้งเตือน H4 SIG · {SYMBOL}"
+                    txt = "ระบบแจ้งเตือน Email / iCloud Mail ของ XAUUSD AI Suite พร้อมใช้งานแล้วครับ"
+                ok, msg = send_email_sync(subj, txt, load_email_config(mask_password=False))
+                self._send_json({"ok": ok, "message": msg}, code=200 if ok else 400)
+            except Exception as e:
+                self._send_json({"ok": False, "error": str(e)}, code=500)
             return
 
         if self.path == "/api/mss_notify_test":
