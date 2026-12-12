@@ -79,3 +79,4 @@
 - **2026-12-11 20:03 (+07:00):** เพิ่มปุ่มเปิด/ปิด **`🔔 เตือนกล่อง+MSS`** ใน `app\footprint_dashboard.py` และขยายการแจ้งเตือนให้ครอบคลุมทั้ง **`SPRING`, `UTAD`, `BREAK_UP`, `BREAK_DOWN` + `MSS`**
 - **2026-12-11 20:04 (+07:00):** แก้บั๊ก `activeBlk.coreStart` เป็น `undefined` ที่ทำให้การวาดแท่งเทียนหยุดกลางคันใน `app\footprint_dashboard.py` (เพิ่ม guard + `try/catch` รอบตัวเช็กแจ้งเตือนกล่อง+MSS)
 - **2026-12-11 23:44 (+07:00):** คัดลอกเอกสารวิจัย `maepla-greenpen-research` ทั้ง 7 ไฟล์จาก OneDrive มาเก็บใน `F:\XAUUSD_AI_Suite\docs\maepla-greenpen-research\` เรียบร้อยแล้ว (โปรเจกต์ + โมเดล + เอกสารทั้งหมดอยู่บนไดร์ฟ F ครบ 100%)
+- **2026-12-12 10:42 (+07:00):** เปลี่ยนค่าคงที่เหรียญ/จุดใน `app\footprint_dashboard.py` (`gap <= 5.0`, `expiry >= 30.0`, `sl ± 1.5`) เป็น **ATR-Normalized** (`gap <= 0.5*ATR`, `expiry >= 1.2*ATR`, `sl ± 1.5*ATR`) เพื่อรองรับหลายสินทรัพย์ (`XAUUSDm`, `USTECm`, `US500m`, `BTCUSDm`) อัตโนมัติ
