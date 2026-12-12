@@ -2742,11 +2742,9 @@ function renderAll() {
     const x2 = PW;
     if (x2 <= x1 + 4) return;
     ctx.save();
-    const isWeakGrade = hs.grade === 'C';
-    if (isWeakGrade) ctx.globalAlpha = 0.45;
     ctx.fillStyle = isBuy ? accentBuy.fill : accentSell.fill;
     ctx.strokeStyle = isBuy ? accentBuy.stroke : accentSell.stroke;
-    ctx.lineWidth = hs.grade === 'A+' ? 1.6 : 1.1;
+    ctx.lineWidth = 1.25;
     ctx.setLineDash([6, 4]);
     ctx.fillRect(x1, yTop, x2 - x1, boxH);
     ctx.strokeRect(x1, yTop, x2 - x1, boxH);
@@ -2760,10 +2758,9 @@ function renderAll() {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    const grdTag = hs.grade === 'A+' ? ' [★A+]' : (hs.grade === 'C' ? ' [⚠กลางทาง]' : (hs.grade ? ` [${hs.grade}]` : ''));
     const locTag = hs.at_key_zone ? ' · ★ที่โซน' : (hs.at_05 ? ' · 0/5' : '');
     const d1Tag = hs.d1_note ? ` · ${hs.d1_note}` : '';
-    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type}${grdTag}${locTag}${d1Tag}`;
+    const tag = `${tfLabel} ${hs.direction} ${hs.sig_type}${locTag}${d1Tag}`;
     ctx.font = '600 11px Tahoma, sans-serif';
     const tw = ctx.measureText(tag).width + 14;
     const bx = Math.max(x1 + 4, PW - tw - 8);
@@ -5784,12 +5781,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 z_lo = post_wick if sig_dir == "BUY" else mid
                 z_hi = mid if sig_dir == "BUY" else post_wick
                 broken = False
-                weak = False
                 expired = False
-                # Dead-SIG filter: if the immediate next closed bar closes back past 50% mid -> SIG failed/weak
-                if (i + 1) < n:
-                    if (sig_dir == "BUY" and c[i + 1] < mid) or (sig_dir == "SELL" and c[i + 1] > mid):
-                        weak = True
                 max_away = 0.0
                 for k in range(i + 1, n):
                     if (sig_dir == "BUY" and c[k] < post_wick) or (sig_dir == "SELL" and c[k] > post_wick):
@@ -5826,7 +5818,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 result = {
                     "direction": sig_dir,
                     "sig_type": sig_type,
-                    "status": "BROKEN" if broken else ("WEAK" if weak else ("EXPIRED" if expired else "CONFIRMED")),
+                    "status": "BROKEN" if broken else ("EXPIRED" if expired else "CONFIRMED"),
                     "sig_time": t[i],
                     "active_from": t[i] + bar_sec,
                     "z_lo": round(z_lo, 2),
@@ -5977,10 +5969,8 @@ def _check_h4_m5_sniper_alert(symbol: str, h4_sig: dict[str, Any] | None, candle
     bar_t = int(b["time"])
     if _LAST_SNIPER_ALERT.get(symbol) != bar_t:
         _LAST_SNIPER_ALERT[symbol] = bar_t
-        grd = h4_sig.get("grade", "")
-        grd_lbl = f" [{grd}]" if grd else ""
         notify_windows_async(
-            f"🎯 SNIPER {sig_dir}{grd_lbl}: H4 {h4_sig['sig_type']} + {trig_name}",
+            f"🎯 SNIPER {sig_dir}: H4 {h4_sig['sig_type']} + {trig_name}",
             f"{symbol} เข้า ~{c:.2f} | SL {sl:.2f} | TP(1:2) {tp2:.2f}",
         )
     return {"direction": sig_dir, "trigger": trig_name, "entry": round(c, 2), "sl": sl, "tp2": tp2, "time": bar_t}
@@ -6033,22 +6023,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         )
                         h4_s = _compute_active_tf_sig(SYMBOL, "H4")
                         d1_s = _compute_active_tf_sig(SYMBOL, "D1")
-                        # Check #2: H4 vs D1 pending SIG conflict or confluence + Quality Grade (A+ / B / C)
-                        if h4_s and h4_s.get("status") == "CONFIRMED":
+                        # Check #2: H4 vs D1 pending SIG conflict or confluence
+                        if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") == "CONFIRMED":
                             h4_s = dict(h4_s)
-                            contra_d1 = False
-                            if d1_s and d1_s.get("status") == "CONFIRMED":
-                                if h4_s["direction"] == d1_s["direction"]:
-                                    h4_s["d1_note"] = "🔥 ตรงทาง D1"
-                                else:
-                                    contra_d1 = True
-                                    h4_s["d1_note"] = f"⚠ สวน D1 {d1_s['direction']} ({d1_s['z_lo']:.0f}-{d1_s['z_hi']:.0f})"
-                            if h4_s.get("at_key_zone") and not contra_d1:
-                                h4_s["grade"] = "A+"
-                            elif h4_s.get("at_key_zone") or (h4_s.get("at_05") and not contra_d1):
-                                h4_s["grade"] = "B"
+                            if h4_s["direction"] == d1_s["direction"]:
+                                h4_s["d1_note"] = "🔥 ตรงทาง D1"
                             else:
-                                h4_s["grade"] = "C"
+                                h4_s["d1_note"] = f"⚠ สวน D1 {d1_s['direction']} ({d1_s['z_lo']:.0f}-{d1_s['z_hi']:.0f})"
                         bundle["h4_sig"] = h4_s
                         bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
                         bundle["d1_sig"] = d1_s
