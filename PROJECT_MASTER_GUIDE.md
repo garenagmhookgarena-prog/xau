@@ -6,7 +6,7 @@
 > **Primary Project Root**: `F:\XAUUSD_AI_Suite\`  
 > **Historical OHLCV Dataset**: `C:\ข้อมูลแท่ง\` (`XAUUSD_M5.csv` 1,402,971 bars, `XAUUSD_M15.csv`, `H1`, `H4`, `D1`, `M1`)  
 > **Live App URL**: `http://127.0.0.1:8765` (`standalone_app.py --port 8765 --interval 60 --llm-model xauusd-zone-llm`)  
-> **Unit Test Baseline**: `73/73` tests passing — 16 ไฟล์ (`F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`)
+> **Unit Test Baseline**: `76/76` tests passing — 17 ไฟล์ (`F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`)
 
 ไฟล์นี้คือ **คัมภีร์กลางสำหรับส่งมอบงานให้ AI ตัวถัดไป** (Claude Code, Cursor, Codex, DeepSeek, Windsurf, หรือ Antigravity เซสชันใหม่) อ่านไฟล์นี้จบสามารถทำงานต่อได้ทันทีโดยไม่ทำระบบเดิมพังและไม่หลงไปวิจัยซ้ำสิ่งที่พิสูจน์แล้วว่าไม่เวิร์ก
 
@@ -20,7 +20,7 @@
 | `F:\XAUUSD_AI_Suite\app\engines\` | Engine คำนวณทั้งหมด (`wyckoff_signals.py`, `neural_scorer.py`, `zone_scoring.py`, `ict_master_overlays.py`, `ict_smc.py`, `intermarket_dxy.py`, `oi_analyzer.py`, `footprint.py`, `mt5_trader.py`, `llm_analyst.py`, `market_structure.py` ฯลฯ) |
 | `F:\XAUUSD_AI_Suite\app\models\` | โมเดลที่เทรนแล้ว: `zone_ts_nn_csv_m5.pt`, `zone_ts_nn_csv_m15.pt`, `zone_ts_nn_csv_m30.pt` (`ZoneTimeSeriesNet`), `hgb_bounce_2atr_m5/m15.joblib`, `adaptive_zone_weights.json`, `xauusd-zone-llm-q8_0.gguf` |
 | `F:\XAUUSD_AI_Suite\app\indicators\` | อินดิเคเตอร์ Pine Script v5 สำหรับ TradingView (`SQZMOM_MACDL_Tuned.pine`, `MasterWyckoff_XAUUSD.pine`, `RSI_Flip_D_Visualizer.pine`, `AMD_Box_XAUUSD.pine`) |
-| `F:\XAUUSD_AI_Suite\app\tests\` | ชุดทดสอบอัตโนมัติ 16 ไฟล์ (`73` test cases — ต้องผ่าน `73/73` ทุกครั้งหลังแก้โค้ด) |
+| `F:\XAUUSD_AI_Suite\app\tests\` | ชุดทดสอบอัตโนมัติ 17 ไฟล์ (`76` test cases — ต้องผ่าน `76/76` ทุกครั้งหลังแก้โค้ด) |
 | `F:\XAUUSD_AI_Suite\research_hub\` | ศูนย์วิจัยและแบ็คเทส Causal Out-of-Sample (Phase 1–4, วิจัยข้อมูล 1.4 ล้านแท่ง, Neural Net, EA Backtest) |
 | `F:\XAUUSD_AI_Suite\venv\` | Python Virtual Environment หลัก (`PyTorch + CUDA + scikit-learn + joblib + MetaTrader5`) |
 | `F:\XAUUSD_AI_Suite\ollama_models\` | โมเดล Ollama (`xauusd-zone-llm` v4) |
@@ -39,7 +39,7 @@
    - รักษาความคลีนสไตล์ TradingView Dark (`#131722`, เขียว `#089981`, แดง `#f23645`): อินดิเคเตอร์เสริมและปุ่ม `Signals` บนกราฟต้อง **ปิดเป็นค่าเริ่มต้น (`false`)** ไม่รกกราฟ และห้ามใช้สีเหลืองกับลูกศรซิกเนลบนกราฟ
    - **ห้ามใช้ EMA มากรองตัดสัญญาณสวนเทรนด์** (ผู้ใช้สั่งห้ามชัดเจน — ใช้ `Asym-1` + `HoldMid3` แทน)
 4. **Always Verify Before & After Editing**:
-   - ทุกครั้งที่แก้โค้ดใน `app\` ต้องรัน `unittest` ให้ผ่านครบ `73/73` และรีสตาร์ท `standalone_app.py` (หากเป็น PowerShell 5.1 บน Windows ห้ามใช้ `&&` ให้ใช้ `;`)
+   - ทุกครั้งที่แก้โค้ดใน `app\` ต้องรัน `unittest` ให้ผ่านครบ `76/76` และรีสตาร์ท `standalone_app.py` (หากเป็น PowerShell 5.1 บน Windows ห้ามใช้ `&&` ให้ใช้ `;`)
    - มีไฟล์สำรองก่อนเพิ่มตัวกรอง `Asym-1` อยู่ที่ `app\footprint_dashboard.py.bak_pre_asym1`
 
 ---
@@ -100,7 +100,7 @@
 > **หมายเหตุสำหรับ AI**: บน Windows PowerShell 5.1 ห้ามเชื่อมคำสั่งด้วย `&&` ให้ใช้ `;` แทน
 
 ```powershell
-# 1. รัน Unit Tests ทั้งหมด (ต้องได้ Ran 73 tests ... OK)
+# 1. รัน Unit Tests ทั้งหมด (ต้องได้ Ran 76 tests ... OK)
 Set-Location F:\XAUUSD_AI_Suite\app; F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
 
 # 2. รันเซิร์ฟเวอร์แอปหลัก (http://127.0.0.1:8765)
