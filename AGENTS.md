@@ -18,7 +18,7 @@ Welcome! Before exploring or modifying any code in `F:\XAUUSD_AI_Suite\`, **read
 2. **Zero Look-Ahead / Closed-Bar Only**: Never use future bars in signal detection, swing pivots, or backtests. Test new trading ideas causally in `research_hub\` on `C:\ข้อมูลแท่ง\` before touching `app\`.
 3. **Never Break Manual Trading UI**: Preserve draggable `Entry / SL / TP` lines, shaded Risk/Reward (`RR`) measurement box, `Risk %` lot sizing, sub-pane modes (`Delta` | `MACD Leader` | `WT Pro`), purple `Liquidity Wall` lines, live candle countdown timer, and signal tier filters (`A+`, `A`, `B`, `Asym-1`).
 4. **Keep Chart Clean by Default**: `Signals` and extra research overlays stay OFF (`false`) by default; use `#089981` (green) and `#f23645` (red) on `#131722` dark canvas (never yellow on chart signals). Do NOT use EMA to block counter-trend signals.
-5. **Run Unit Tests After Every `app\` Edit** (must pass `76/76`):
+5. **Run Unit Tests After Every `app\` Edit** (must pass `73/73`):
    ```powershell
    Set-Location F:\XAUUSD_AI_Suite\app; F:\XAUUSD_AI_Suite\venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
    ```
