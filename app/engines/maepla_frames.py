@@ -25,6 +25,7 @@ def compute_maepla_frames(symbol: str) -> dict[str, Any]:
         "daily_frame": None,
         "ath": None,
         "wick_frames": [],
+        "h1_minor_sr": [],
         "h1_check": None,
     }
     try:
@@ -32,7 +33,7 @@ def compute_maepla_frames(symbol: str) -> dict[str, Any]:
 
         r_h4 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H4, 0, 140)
         r_d1 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_D1, 0, 260)
-        r_h1 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H1, 0, 60)
+        r_h1 = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_H1, 0, 240)
 
         cur_price = float(r_h4[-1]["close"]) if (r_h4 is not None and len(r_h4) > 0) else 0.0
 
@@ -147,6 +148,43 @@ def compute_maepla_frames(symbol: str) -> dict[str, Any]:
                         found_h1 = {"price": round(h1[i], 2), "direction": "SELL", "time": t1[i], "label": "จุดเช็ค H1"}
                         break
             out["h1_check"] = found_h1
+
+            # 5. H1 Minor S/R (แนวรับ-ต้านย่อย H1: ปลายไส้ H1 สัมผัสซ้ำ >= 7 จุด, ช่วง 7-14+ จุด)
+            closed_h1 = r_h1[:-1]
+            tips_h1: list[tuple[float, int]] = []
+            for r in closed_h1:
+                rt = int(r["time"])
+                tips_h1.append((float(r["low"]), rt))
+                tips_h1.append((float(r["high"]), rt))
+            tol_h1 = 1.8
+            used_h1: list[float] = []
+            h1_clusters: list[dict[str, Any]] = []
+            for p_val, _rt in tips_h1:
+                if any(abs(p_val - u) < 4.0 for u in used_h1):
+                    continue
+                uniq_h1: dict[int, float] = {}
+                for p2, t2 in tips_h1:
+                    if abs(p2 - p_val) <= tol_h1:
+                        uniq_h1[t2] = p2
+                if len(uniq_h1) >= 7:
+                    avg_h1 = sum(uniq_h1.values()) / len(uniq_h1)
+                    # Avoid duplicating an H4 wick frame already drawn within $3
+                    if any(abs(avg_h1 - wf["price"]) <= 3.0 for wf in out["wick_frames"]):
+                        continue
+                    used_h1.append(avg_h1)
+                    dist_h1 = abs(avg_h1 - cur_price) if cur_price > 0 else 0.0
+                    if dist_h1 <= 85.0:
+                        h1_clusters.append({
+                            "price": round(avg_h1, 2),
+                            "touches": len(uniq_h1),
+                            "kind": "RES" if avg_h1 >= cur_price else "SUP",
+                            "dist": dist_h1,
+                        })
+            h1_clusters.sort(key=lambda c: (-c["touches"], c["dist"]))
+            out["h1_minor_sr"] = [
+                {"price": c["price"], "touches": c["touches"], "kind": c["kind"]}
+                for c in h1_clusters[:3]
+            ]
     except Exception:
         pass
 

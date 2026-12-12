@@ -3007,6 +3007,23 @@ function renderAll() {
       ctx.fillStyle = isBuyH1 ? '#6ee7b7' : '#fca5a5';
       ctx.fillText(`${mf.h1_check.label || 'จุดเช็ค H1'} ${mf.h1_check.price.toFixed(1)}`, PW - 135, yh1 - 3);
     }
+    // 5) H1 Minor Support / Resistance (แนวรับ-ต้านย่อย H1: ปลายไส้ H1 สัมผัส 7-14 จุด)
+    if (Array.isArray(mf.h1_minor_sr)) {
+      mf.h1_minor_sr.forEach(sr => {
+        if (!sr || sr.price < lo || sr.price > hi) return;
+        const ys = yOf(sr.price);
+        const isRes = sr.kind === 'RES';
+        ctx.strokeStyle = isRes ? 'rgba(244,114,182,0.58)' : 'rgba(56,189,248,0.58)';
+        ctx.lineWidth = 1.0;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath(); ctx.moveTo(0, ys); ctx.lineTo(PW, ys); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 9.5px Tahoma, sans-serif';
+        ctx.fillStyle = isRes ? '#f9a8d4' : '#7dd3fc';
+        const srLbl = `${isRes ? 'ต้านย่อย H1' : 'รับย่อย H1'} (${sr.touches} จุด) ${sr.price.toFixed(1)}`;
+        ctx.fillText(srLbl, 8, ys - 3);
+      });
+    }
     ctx.restore();
   }
 
