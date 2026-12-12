@@ -162,8 +162,13 @@ function renderSig(s) {
 
   const pocCls = s.poc_zone === 'BASE' ? 'base' : (s.poc_zone === 'MID' ? 'mid' : '');
   const pocBadgeCls = s.poc_zone === 'BASE' ? 'aplus' : (s.poc_zone === 'TIP' ? 'warn' : 'bad');
+  const d1Banner = s.d1_note ? `
+    <div class="card" style="border-color:${s.d1_blocked ? '#ef4444' : '#10b981'};background:${s.d1_blocked ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.10)'};">
+      <div style="font-size:13px;font-weight:700;color:${s.d1_blocked ? '#fca5a5' : '#6ee7b7'};">${s.d1_note}</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">กฎวงจร D1: ต้องวิ่งครบ 10,000 จุด ($100) ให้หมดแรงก่อนจึงจะเล่นซิกสวนทางได้</div>
+    </div>` : '';
 
-  box.innerHTML = `
+  box.innerHTML = d1Banner + `
     <div class="card">
       <div class="card-title">📊 ตำแหน่งวอลุ่มภายในแท่ง SIG (POC) & โครงสร้าง HTF</div>
       <div class="grid2">

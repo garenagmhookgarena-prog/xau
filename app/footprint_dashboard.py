@@ -6160,6 +6160,11 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     sig_dir, sig_type = "BUY", "PAT2"
                 elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] <= o[i - 1]:
                     sig_dir, sig_type = "SELL", "PAT2"
+                # PAT1 on D1 (strong wick rejection pinbar >= 50% wick & >= 0.8 ATR)
+                elif tf_name == "D1" and (min(o[i], c[i]) - l[i]) >= 0.50 * rng[i] and c[i] > o[i] and rng[i] >= 0.8 * atr:
+                    sig_dir, sig_type = "BUY", "PAT1"
+                elif tf_name == "D1" and (h[i] - max(o[i], c[i])) >= 0.50 * rng[i] and c[i] < o[i] and rng[i] >= 0.8 * atr:
+                    sig_dir, sig_type = "SELL", "PAT1"
                 if not sig_dir:
                     continue
 
@@ -6190,8 +6195,17 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                         max_away = away
                 if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
                     broken = True
+                # For D1, skip broken SIGs so we keep tracking the latest active unbroken D1 cycle!
+                if tf_name == "D1" and broken:
+                    continue
                 cur_away = (float(rates[-1]["high"]) - c[i]) if sig_dir == "BUY" else (c[i] - float(rates[-1]["low"]))
-                if max(max_away, cur_away) >= 1.2 * atr:
+                cycle_run_usd = max(0.0, max(max_away, cur_away))
+                cycle_target_usd = 100.0 if tf_name == "D1" else 30.0  # D1 = 10,000 pts ($100), H4 = 3,000 pts ($30)
+                cycle_target_price = (c[i] + cycle_target_usd) if sig_dir == "BUY" else (c[i] - cycle_target_usd)
+                cycle_run_pts = int(round(cycle_run_usd * 100.0))
+                cycle_rem_pts = max(0, int(round((cycle_target_usd - cycle_run_usd) * 100.0)))
+                cycle_exhausted = cycle_run_usd >= cycle_target_usd
+                if cycle_run_usd >= 1.2 * atr:
                     expired = True
 
                 # Internal POC inside closed SIG bar + H6/H8/D1 causal confirmation
@@ -6266,6 +6280,12 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     "is_dead": is_dead,
                     "htf_note": htf_note,
                     "htf_big_push": htf_big_push,
+                    "cycle_run_usd": round(cycle_run_usd, 2),
+                    "cycle_run_pts": cycle_run_pts,
+                    "cycle_target_usd": cycle_target_usd,
+                    "cycle_target_price": round(cycle_target_price, 2),
+                    "cycle_rem_pts": cycle_rem_pts,
+                    "cycle_exhausted": cycle_exhausted,
                     "at_key_zone": at_key_zone,
                     "at_05": at_05,
                 }
@@ -6472,13 +6492,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         )
                         h4_s = _compute_active_tf_sig(SYMBOL, "H4")
                         d1_s = _compute_active_tf_sig(SYMBOL, "D1")
-                        # Check #2: H4 vs D1 pending SIG conflict or confluence
-                        if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") == "CONFIRMED":
+                        # Check #2: D1 10,000-pt ($100) Cycle Exhaustion Guard (ห้ามสวน D1 ถ้ายังไม่ครบ 10,000 จุด!)
+                        if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") != "BROKEN":
                             h4_s = dict(h4_s)
+                            d1_run = int(d1_s.get("cycle_run_pts", 0))
+                            d1_rem = int(d1_s.get("cycle_rem_pts", 0))
+                            d1_tp = d1_s.get("cycle_target_price", 0)
                             if h4_s["direction"] == d1_s["direction"]:
-                                h4_s["d1_note"] = "🔥 ตรงทาง D1"
+                                h4_s["d1_blocked"] = False
+                                h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,}/10,000 จุด · เป้า {d1_tp})"
+                            elif not d1_s.get("cycle_exhausted", False):
+                                h4_s["d1_blocked"] = True
+                                h4_s["grade"] = "BLOCK"
+                                h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/10,000 จุด · เหลือ {d1_rem:,} จุด → เป้า {d1_tp})"
                             else:
-                                h4_s["d1_note"] = f"⚠ สวน D1 {d1_s['direction']} ({d1_s['z_lo']:.0f}-{d1_s['z_hi']:.0f})"
+                                h4_s["d1_blocked"] = False
+                                h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงแล้ว ({d1_run:,} จุด) สวนได้"
                         bundle["h4_sig"] = h4_s
                         bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
                         bundle["d1_sig"] = d1_s
@@ -6550,7 +6579,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 with MT5_LOCK:
                     h4_s = _compute_active_tf_sig(SYMBOL, "H4")
-                self._send_json({"ok": True, "h4_sig": h4_s})
+                    d1_s = _compute_active_tf_sig(SYMBOL, "D1")
+                if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") != "BROKEN":
+                    h4_s = dict(h4_s)
+                    d1_run = int(d1_s.get("cycle_run_pts", 0))
+                    d1_rem = int(d1_s.get("cycle_rem_pts", 0))
+                    d1_tp = d1_s.get("cycle_target_price", 0)
+                    if h4_s["direction"] == d1_s["direction"]:
+                        h4_s["d1_blocked"] = False
+                        h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,}/10,000 จุด · เป้า {d1_tp})"
+                    elif not d1_s.get("cycle_exhausted", False):
+                        h4_s["d1_blocked"] = True
+                        h4_s["grade"] = "BLOCK"
+                        h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/10,000 จุด · เหลือ {d1_rem:,} จุด → เป้า {d1_tp})"
+                    else:
+                        h4_s["d1_blocked"] = False
+                        h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงแล้ว ({d1_run:,} จุด) สวนได้"
+                self._send_json({"ok": True, "h4_sig": h4_s, "d1_sig": d1_s})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=500)
             return
