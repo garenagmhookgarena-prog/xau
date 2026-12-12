@@ -1,6 +1,6 @@
 # XAUUSD_AI_Suite — สถานะงานปัจจุบัน & บันทึกผลการวิจัย (Drive F Backup)
 
-> **อัปเดตล่าสุด:** 2026-12-10 18:08 (+07:00)  
+> **อัปเดตล่าสุด:** 2026-12-12 11:41 (+07:00)  
 > **โปรเจกต์:** `F:\XAUUSD_AI_Suite\app`  
 > **เซิร์ฟเวอร์ Dashboard:** `http://127.0.0.1:8765` (`standalone_app.py`)  
 > **Local LLM (Ollama):** `xauusd-zone-llm:latest`  
@@ -81,3 +81,4 @@
 - **2026-12-11 23:44 (+07:00):** คัดลอกเอกสารวิจัย `maepla-greenpen-research` ทั้ง 7 ไฟล์จาก OneDrive มาเก็บใน `F:\XAUUSD_AI_Suite\docs\maepla-greenpen-research\` เรียบร้อยแล้ว (โปรเจกต์ + โมเดล + เอกสารทั้งหมดอยู่บนไดร์ฟ F ครบ 100%)
 - **2026-12-12 10:42 (+07:00):** เปลี่ยนค่าคงที่เหรียญ/จุดใน `app\footprint_dashboard.py` (`gap <= 5.0`, `expiry >= 30.0`, `sl ± 1.5`) เป็น **ATR-Normalized** (`gap <= 0.5*ATR`, `expiry >= 1.2*ATR`, `sl ± 1.5*ATR`) เพื่อรองรับหลายสินทรัพย์ (`XAUUSDm`, `USTECm`, `US500m`, `BTCUSDm`) อัตโนมัติ
 - **2026-12-12 10:56 (+07:00):** บันทึกผลวิจัย `intraday_rr2_study` (10 สินทรัพย์ Exness, RR 1:2.0, 0% Overnight Swap, 4,688 เทรด, Strictly Causal): ผู้ชนะที่ผ่าน IS+OOS และต้นทุนต่ำคือ **`USTECm` (M5 Liq Sweep+MSS: OOS `+0.262R` PF `1.46`, จบในวัน `93.3%` / M15 Session BO: OOS `+0.117R`)**, **`XAUUSDm` (M15 HTF Retest+MSS: OOS `+0.112R` PF `1.23`)**, และ **`US500m` (M5 Liq Sweep+MSS: OOS `+0.129R` PF `1.23`)**
+- **2026-12-12 11:41 (+07:00):** สร้าง **`[P0] app\engines\be_gated_bot.py`** + **`app\tests\test_be_gated_bot.py`** (11 test cases, รวมทั้งโปรเจกต์ **73/73 OK, 16 ไฟล์**): สถาปัตยกรรม **Per-Asset Dedicated Strategy** (`STRATEGY_REGISTRY` แยกโลจิกเฉพาะตัว: `DE30m` M5 `PREVDAY_ASIA_SWEEP_MSS`, `USOILm` M15 `PREVDAY_ASIA_SWEEP_MSS`, `XAUUSDm` M30 `WYCKOFF80_VPOC`, `EURUSDm` H1 `SWING_SWEEP_PAT2`, `BTCUSDm` M15 `H4_PAT_RETEST_MSS`), ระบบ **BE Gate (`magic=882027`)** + Partial 50% (Auto-Fallback BE-only เมื่อติด `minLot`), บังคับ `DRY_RUN=True`, ห้ามเข้าใหม่หลัง `02:30` น. ไทย, Force Close `03:25–03:30` น. ไทย (0% Swap), Daily Loss Limit `-2.0R` พร้อมผลสแกนครบ 5 หมวด (61 สินทรัพย์) และวิเคราะห์ทุนเริ่มต้น \$300 จริงบน Exness Standard
