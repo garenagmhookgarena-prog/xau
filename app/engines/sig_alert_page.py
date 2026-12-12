@@ -165,7 +165,7 @@ function renderSig(s) {
   const d1Banner = s.d1_note ? `
     <div class="card" style="border-color:${s.d1_blocked ? '#ef4444' : '#10b981'};background:${s.d1_blocked ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.10)'};">
       <div style="font-size:13px;font-weight:700;color:${s.d1_blocked ? '#fca5a5' : '#6ee7b7'};">${s.d1_note}</div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">กฎวงจร D1: ต้องวิ่งครบ 10,000 จุด ($100) ให้หมดแรงก่อนจึงจะเล่นซิกสวนทางได้</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">กฎวงจร D1: &lt; 5,000 จุด ห้ามสวนเด็ดขาด · ถึง 5,000 จุด ($50) พักตัวสวนสั้นได้ · ครบ 10,000 จุด ($100) หมดแรงเต็มรอบ</div>
     </div>` : '';
 
   box.innerHTML = d1Banner + `

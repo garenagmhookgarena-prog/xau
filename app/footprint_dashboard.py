@@ -6200,10 +6200,14 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     continue
                 cur_away = (float(rates[-1]["high"]) - c[i]) if sig_dir == "BUY" else (c[i] - float(rates[-1]["low"]))
                 cycle_run_usd = max(0.0, max(max_away, cur_away))
-                cycle_target_usd = 100.0 if tf_name == "D1" else 30.0  # D1 = 10,000 pts ($100), H4 = 3,000 pts ($30)
+                cycle_t1_usd = 50.0 if tf_name == "D1" else 15.0    # D1 TP1 = 5,000 pts ($50), H4 TP1 = 1,500 pts ($15)
+                cycle_target_usd = 100.0 if tf_name == "D1" else 30.0  # D1 TP2 = 10,000 pts ($100), H4 TP2 = 3,000 pts ($30)
+                cycle_t1_price = (c[i] + cycle_t1_usd) if sig_dir == "BUY" else (c[i] - cycle_t1_usd)
                 cycle_target_price = (c[i] + cycle_target_usd) if sig_dir == "BUY" else (c[i] - cycle_target_usd)
                 cycle_run_pts = int(round(cycle_run_usd * 100.0))
+                cycle_rem_t1_pts = max(0, int(round((cycle_t1_usd - cycle_run_usd) * 100.0)))
                 cycle_rem_pts = max(0, int(round((cycle_target_usd - cycle_run_usd) * 100.0)))
+                cycle_hit_t1 = cycle_run_usd >= cycle_t1_usd
                 cycle_exhausted = cycle_run_usd >= cycle_target_usd
                 if cycle_run_usd >= 1.2 * atr:
                     expired = True
@@ -6282,6 +6286,10 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     "htf_big_push": htf_big_push,
                     "cycle_run_usd": round(cycle_run_usd, 2),
                     "cycle_run_pts": cycle_run_pts,
+                    "cycle_t1_usd": cycle_t1_usd,
+                    "cycle_t1_price": round(cycle_t1_price, 2),
+                    "cycle_rem_t1_pts": cycle_rem_t1_pts,
+                    "cycle_hit_t1": cycle_hit_t1,
                     "cycle_target_usd": cycle_target_usd,
                     "cycle_target_price": round(cycle_target_price, 2),
                     "cycle_rem_pts": cycle_rem_pts,
@@ -6492,22 +6500,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         )
                         h4_s = _compute_active_tf_sig(SYMBOL, "H4")
                         d1_s = _compute_active_tf_sig(SYMBOL, "D1")
-                        # Check #2: D1 10,000-pt ($100) Cycle Exhaustion Guard (ห้ามสวน D1 ถ้ายังไม่ครบ 10,000 จุด!)
+                        # Check #2: D1 5,000 / 10,000-pt ($50 / $100) Cycle Exhaustion Guard
                         if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") != "BROKEN":
                             h4_s = dict(h4_s)
                             d1_run = int(d1_s.get("cycle_run_pts", 0))
-                            d1_rem = int(d1_s.get("cycle_rem_pts", 0))
-                            d1_tp = d1_s.get("cycle_target_price", 0)
+                            d1_t1 = d1_s.get("cycle_t1_price", 0)
+                            d1_t2 = d1_s.get("cycle_target_price", 0)
                             if h4_s["direction"] == d1_s["direction"]:
                                 h4_s["d1_blocked"] = False
-                                h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,}/10,000 จุด · เป้า {d1_tp})"
-                            elif not d1_s.get("cycle_exhausted", False):
+                                h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,} จุด · เป้า 5k: {d1_t1} / 10k: {d1_t2})"
+                            elif not d1_s.get("cycle_hit_t1", False):
                                 h4_s["d1_blocked"] = True
                                 h4_s["grade"] = "BLOCK"
-                                h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/10,000 จุด · เหลือ {d1_rem:,} จุด → เป้า {d1_tp})"
+                                h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/5,000 จุด · เป้า 5k: {d1_t1} / 10k: {d1_t2})"
+                            elif not d1_s.get("cycle_exhausted", False):
+                                h4_s["d1_blocked"] = False
+                                h4_s["d1_note"] = f"⚠ D1 {d1_s['direction']} ถึง 5,000 จุดแล้ว ({d1_run:,} จุด) สวนสั้นได้ · เป้าเต็ม 10k: {d1_t2}"
                             else:
                                 h4_s["d1_blocked"] = False
-                                h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงแล้ว ({d1_run:,} จุด) สวนได้"
+                                h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงครบ 10,000 จุดแล้ว ({d1_run:,} จุด) สวนได้"
                         bundle["h4_sig"] = h4_s
                         bundle["h4_sig_list"] = _compute_h4_sig_history(SYMBOL)
                         bundle["d1_sig"] = d1_s
@@ -6583,18 +6594,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if h4_s and h4_s.get("status") == "CONFIRMED" and d1_s and d1_s.get("status") != "BROKEN":
                     h4_s = dict(h4_s)
                     d1_run = int(d1_s.get("cycle_run_pts", 0))
-                    d1_rem = int(d1_s.get("cycle_rem_pts", 0))
-                    d1_tp = d1_s.get("cycle_target_price", 0)
+                    d1_t1 = d1_s.get("cycle_t1_price", 0)
+                    d1_t2 = d1_s.get("cycle_target_price", 0)
                     if h4_s["direction"] == d1_s["direction"]:
                         h4_s["d1_blocked"] = False
-                        h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,}/10,000 จุด · เป้า {d1_tp})"
-                    elif not d1_s.get("cycle_exhausted", False):
+                        h4_s["d1_note"] = f"🔥 ตรงทาง D1 {d1_s['direction']} (วิ่ง {d1_run:,} จุด · เป้า 5k: {d1_t1} / 10k: {d1_t2})"
+                    elif not d1_s.get("cycle_hit_t1", False):
                         h4_s["d1_blocked"] = True
                         h4_s["grade"] = "BLOCK"
-                        h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/10,000 จุด · เหลือ {d1_rem:,} จุด → เป้า {d1_tp})"
+                        h4_s["d1_note"] = f"🚫 ห้ามสวน D1 {d1_s['direction']} (เพิ่งวิ่ง {d1_run:,}/5,000 จุด · เป้า 5k: {d1_t1} / 10k: {d1_t2})"
+                    elif not d1_s.get("cycle_exhausted", False):
+                        h4_s["d1_blocked"] = False
+                        h4_s["d1_note"] = f"⚠ D1 {d1_s['direction']} ถึง 5,000 จุดแล้ว ({d1_run:,} จุด) สวนสั้นได้ · เป้าเต็ม 10k: {d1_t2}"
                     else:
                         h4_s["d1_blocked"] = False
-                        h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงแล้ว ({d1_run:,} จุด) สวนได้"
+                        h4_s["d1_note"] = f"✅ D1 {d1_s['direction']} หมดแรงครบ 10,000 จุดแล้ว ({d1_run:,} จุด) สวนได้"
                 self._send_json({"ok": True, "h4_sig": h4_s, "d1_sig": d1_s})
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, code=500)
