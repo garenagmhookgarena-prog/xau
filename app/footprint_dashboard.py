@@ -5767,10 +5767,10 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                     sig_dir, sig_type = "BUY", "PAT3-3"
                 elif c[i - 2] > o[i - 2] and c[i - 1] < o[i - 1] and c[i - 1] > o[i - 2] and c[i] < o[i] and c[i] <= o[i - 2]:
                     sig_dir, sig_type = "SELL", "PAT3-3"
-                # PAT2 (2-bar: Red -> Green engulfs Red)
-                elif c[i - 1] < o[i - 1] and c[i] > o[i] and body_pct >= 0.45 and gap_prev <= 5.0 and c[i] >= o[i - 1]:
+                # PAT2 (2-bar: Red -> Green engulfs Red, gap <= 0.5 * ATR)
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] >= o[i - 1]:
                     sig_dir, sig_type = "BUY", "PAT2"
-                elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 5.0 and c[i] <= o[i - 1]:
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and body_pct >= 0.45 and gap_prev <= 0.5 * atr and c[i] <= o[i - 1]:
                     sig_dir, sig_type = "SELL", "PAT2"
                 if not sig_dir:
                     continue
@@ -5793,7 +5793,7 @@ def _compute_active_tf_sig(symbol: str, tf_name: str = "H4") -> dict[str, Any] |
                 if (sig_dir == "BUY" and cur_close < post_wick) or (sig_dir == "SELL" and cur_close > post_wick):
                     broken = True
                 cur_away = (float(rates[-1]["high"]) - c[i]) if sig_dir == "BUY" else (c[i] - float(rates[-1]["low"]))
-                if max(max_away, cur_away) >= 30.0:
+                if max(max_away, cur_away) >= 1.2 * atr:
                     expired = True
 
                 # Check #3: did SIG wick touch a key AI Zone or 0/5 round level?
@@ -5883,9 +5883,9 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
                     sig_dir, sig_type = "BUY", "PAT3-3"
                 elif c[i - 2] > o[i - 2] and c[i - 1] < o[i - 1] and c[i - 1] > o[i - 2] and c[i] < o[i] and c[i] <= o[i - 2]:
                     sig_dir, sig_type = "SELL", "PAT3-3"
-                elif c[i - 1] < o[i - 1] and c[i] > o[i] and bp >= 0.45 and gap <= 5.0 and c[i] >= o[i - 1]:
+                elif c[i - 1] < o[i - 1] and c[i] > o[i] and bp >= 0.45 and gap <= 0.5 * atr and c[i] >= o[i - 1]:
                     sig_dir, sig_type = "BUY", "PAT2"
-                elif c[i - 1] > o[i - 1] and c[i] < o[i] and bp >= 0.45 and gap <= 5.0 and c[i] <= o[i - 1]:
+                elif c[i - 1] > o[i - 1] and c[i] < o[i] and bp >= 0.45 and gap <= 0.5 * atr and c[i] <= o[i - 1]:
                     sig_dir, sig_type = "SELL", "PAT2"
                 if not sig_dir:
                     continue
@@ -5896,7 +5896,7 @@ def _compute_h4_sig_history(symbol: str) -> list[dict[str, Any]]:
                 for k in range(i + 1, n):
                     broken = (sig_dir == "BUY" and c[k] < pw) or (sig_dir == "SELL" and c[k] > pw)
                     away = (h[k] - c[i]) if sig_dir == "BUY" else (c[i] - l[k])
-                    if broken or away >= 30.0:
+                    if broken or away >= 1.2 * atr:
                         end_t = t[k] + 14400
                         break
                 out.append({
