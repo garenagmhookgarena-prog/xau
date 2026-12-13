@@ -452,6 +452,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <button class="lyr-btn" id="subMode-macdl" onclick="setSubMode('macdl')" style="padding:1px 7px;">MACD Leader</button>
           <button class="lyr-btn" id="subMode-wtpro" onclick="setSubMode('wtpro')" style="padding:1px 7px;">WT Pro</button>
           <button class="lyr-btn" id="subMode-impmacd" onclick="setSubMode('impmacd')" style="padding:1px 7px;">Impulse MACD</button>
+          <button class="lyr-btn" id="subMode-mars60" onclick="setSubMode('mars60')" style="padding:1px 7px;color:#38bdf8;" title="MARS-60 v2.0 + 1s ATR Impulse/Entropy Oscillator [-100..+100]">⚡ MARS-60 v2</button>
           <span id="subHdrInfo" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">(Delta / CVD / Vol) — ลากขอบบนปรับขนาดได้</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -1056,15 +1057,17 @@ function syncSubModeUI() {
   const bMacdl = document.getElementById('subMode-macdl');
   const bWtPro = document.getElementById('subMode-wtpro');
   const bImp = document.getElementById('subMode-impmacd');
+  const bMars = document.getElementById('subMode-mars60');
   if (bDelta) bDelta.classList.toggle('active', state.subMode === 'delta');
   if (bMacdl) bMacdl.classList.toggle('active', state.subMode === 'macdl');
   if (bWtPro) bWtPro.classList.toggle('active', state.subMode === 'wtpro');
   if (bImp) bImp.classList.toggle('active', state.subMode === 'impmacd');
+  if (bMars) bMars.classList.toggle('active', state.subMode === 'mars60');
 }
 function setSubMode(mode) {
-  state.subMode = (mode === 'macdl' || mode === 'wtpro' || mode === 'impmacd') ? mode : 'delta';
+  state.subMode = (mode === 'macdl' || mode === 'wtpro' || mode === 'impmacd' || mode === 'mars60') ? mode : 'delta';
   localStorage.setItem('mza_sub_mode', state.subMode);
-  if (state.subMode === 'macdl' || state.subMode === 'wtpro' || mode === 'impmacd') {
+  if (state.subMode === 'macdl' || state.subMode === 'wtpro' || state.subMode === 'impmacd' || state.subMode === 'mars60') {
     if (state.subMode === 'macdl') state.builtIn.macdl = true;
     if (state.subMode === 'wtpro') state.builtIn.wtpro = true;
     if (state.subMode === 'impmacd') state.builtIn.impmacd = true;
@@ -1290,6 +1293,118 @@ function toggleBuiltIn(key, val) {
       dctx.fillText('0', PW + 8, midY + 3);
       dctx.fillText((-scaleTop).toFixed(0), PW + 8, DH - 4);
     }
+  } else if (state.subMode === 'mars60') {
+    const nLen = candles.length;
+    const winN = 10;
+    const atrArr = new Float64Array(nLen);
+    let trRoll = 0;
+    for (let i = 0; i < nLen; i++) {
+      const tr = i === 0 ? (candles[0].high - candles[0].low)
+        : Math.max(
+            candles[i].high - candles[i].low,
+            Math.abs(candles[i].high - candles[i - 1].close),
+            Math.abs(candles[i].low - candles[i - 1].close)
+          );
+      trRoll += tr;
+      if (i >= 14) {
+        const oldTr = i === 14 ? (candles[0].high - candles[0].low)
+          : Math.max(
+              candles[i - 14].high - candles[i - 14].low,
+              Math.abs(candles[i - 14].high - candles[i - 15].close),
+              Math.abs(candles[i - 14].low - candles[i - 15].close)
+            );
+        trRoll -= oldTr;
+      }
+      atrArr[i] = Math.max(1e-4, trRoll / Math.min(i + 1, 14));
+    }
+
+    const rawSc = new Float64Array(nLen);
+    const smSc = new Float64Array(nLen);
+    const histArr = new Float64Array(nLen);
+    const impArr = new Float64Array(nLen);
+    for (let i = 0; i < nLen; i++) {
+      const wLo = Math.max(0, i - winN);
+      const curAtr = atrArr[i];
+      let wSum = 0, wBodyAtr = 0, wStepAtr = 0, wDirSign = 0;
+      for (let k = wLo; k <= i; k++) {
+        const wk = (k - wLo + 1); // Triangular fade-in weights (eliminates c0 anchor cliff)
+        const ck = candles[k];
+        const body = ck.close - ck.open;
+        const effRng = Math.max(0.35 * curAtr, ck.high - ck.low);
+        wBodyAtr += wk * (body / curAtr);
+        const step = k > 0 ? (ck.close - candles[k - 1].close) : body;
+        wStepAtr += wk * (step / curAtr);
+        wDirSign += wk * (body / effRng);
+        wSum += wk;
+      }
+      const avgImpulseAtr = (0.55 * wStepAtr + 0.45 * wBodyAtr) / Math.max(1, wSum);
+      const dirEff = wDirSign / Math.max(1, wSum);
+      const consistency = Math.abs(dirEff);
+      const drive = (0.62 * avgImpulseAtr + 0.38 * dirEff) * (0.75 + 0.45 * consistency);
+      const scaled = (drive / (1.0 + 0.32 * Math.abs(drive))) * 96.0;
+      rawSc[i] = Math.max(-98, Math.min(98, scaled));
+      histArr[i] = Math.max(-98, Math.min(98, dirEff * Math.min(1.25, 0.55 + 0.75 * Math.abs(avgImpulseAtr)) * 90.0));
+      impArr[i] = avgImpulseAtr;
+      // Causal 3-bar WMA [0.18, 0.30, 0.52] (no flat-top median plateaus)
+      if (i >= 2) smSc[i] = 0.18 * rawSc[i - 2] + 0.30 * rawSc[i - 1] + 0.52 * rawSc[i];
+      else if (i === 1) smSc[i] = 0.35 * rawSc[0] + 0.65 * rawSc[1];
+      else smSc[i] = rawSc[0];
+    }
+
+    const midY = DH * 0.5;
+    const yOfM = v => midY - (Math.max(-100, Math.min(100, v)) / 105.0) * (DH * 0.45) * state.subYZoom;
+    // Noise Zone (-30..+30)
+    dctx.fillStyle = 'rgba(100, 116, 139, 0.16)';
+    const yTop30 = yOfM(30), yBot30 = yOfM(-30);
+    dctx.fillRect(0, yTop30, PW, yBot30 - yTop30);
+    // +90 / +65 / 0 / -65 / -90 lines
+    [[90, 'rgba(16,185,129,0.22)', [2,4]], [65, '#10b981', [4,4]], [0, '#475569', []], [-65, '#ef4444', [4,4]], [-90, 'rgba(239,68,68,0.22)', [2,4]]].forEach(([lvl, col, dash]) => {
+      dctx.save(); dctx.strokeStyle = col; dctx.lineWidth = 1; dctx.setLineDash(dash);
+      const yy = yOfM(lvl); dctx.beginPath(); dctx.moveTo(0, yy); dctx.lineTo(PW, yy); dctx.stroke();
+      dctx.restore();
+    });
+    const bw = Math.max(1.5, Math.min(8, colW * 0.6));
+    // Aligned Histogram per candle (brighter on strong >|65| impulse)
+    for (let i = Math.max(0, s); i < e; i++) {
+      const xx = xOf(i), hv = histArr[i], yh = yOfM(hv);
+      const isPunch = Math.abs(smSc[i]) >= 65;
+      dctx.fillStyle = hv >= 0
+        ? (isPunch ? 'rgba(16, 185, 129, 0.52)' : 'rgba(16, 185, 129, 0.30)')
+        : (isPunch ? 'rgba(239, 68, 68, 0.52)' : 'rgba(239, 68, 68, 0.30)');
+      dctx.fillRect(xx - bw * 0.5, Math.min(midY, yh), bw, Math.abs(yh - midY));
+    }
+    // Aligned MARS-60 v2 Core Line per candle
+    dctx.strokeStyle = '#38bdf8'; dctx.lineWidth = 2.1;
+    dctx.beginPath();
+    let started = false;
+    for (let i = Math.max(0, s); i < e; i++) {
+      const xx = xOf(i), yy = yOfM(smSc[i]);
+      if (!started) { dctx.moveTo(xx, yy); started = true; } else dctx.lineTo(xx, yy);
+    }
+    dctx.stroke();
+
+    const refIdx = (state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < nLen)
+      ? state.hoverIdx : Math.max(0, nLen - 1);
+    const barSc = nLen > 0 ? smSc[refIdx] : 0;
+    const barImp = nLen > 0 ? impArr[refIdx] : 0;
+    // Live 1s MARS-60 v2 Status Badge (top-left)
+    const m60 = (state.bundle && state.bundle.mars60) ? state.bundle.mars60 : null;
+    const st = (m60 && m60.ok) ? m60.status : (barSc >= 65 ? 'PASS_BUY' : (barSc <= -65 ? 'PASS_SELL' : 'WAIT'));
+    const sc = (m60 && m60.ok) ? Number(m60.score || 0).toFixed(1) : barSc.toFixed(1);
+    const ent = (m60 && m60.ok) ? Number(m60.entropy || 1).toFixed(2) : '—';
+    const spR = (m60 && m60.ok) ? Number(m60.spread_ratio || 1).toFixed(2) : '1.00';
+    const stCol = st === 'PASS_BUY' ? '#10b981' : (st === 'PASS_SELL' ? '#ef4444' : (st === 'REJECT' ? '#f97316' : '#94a3b8'));
+    dctx.fillStyle = stCol; dctx.font = 'bold 12px monospace';
+    dctx.fillText(`MARS-60 v2: Bar ${barSc.toFixed(1)} (${barImp >= 0 ? '+' : ''}${barImp.toFixed(2)}ATR) | 1s:${sc} [${st}] · Ent:${ent} · Sp:${spR}x`, 10, 16);
+    if (subInfoEl) {
+      subInfoEl.textContent = `MARS-60 v2.0 (Zero-Cliff ATR Impulse)  Bar: ${barSc.toFixed(1)} | Imp: ${barImp >= 0 ? '+' : ''}${barImp.toFixed(2)} ATR | 1s Live: ${sc} [${st}]`;
+    }
+    dctx.fillStyle = '#64748b'; dctx.font = '10px monospace';
+    dctx.fillText('+90', PW + 8, yOfM(90) + 3);
+    dctx.fillStyle = '#10b981'; dctx.fillText('+65', PW + 8, yOfM(65) + 3);
+    dctx.fillStyle = '#94a3b8'; dctx.fillText('  0', PW + 8, midY + 3);
+    dctx.fillStyle = '#ef4444'; dctx.fillText('-65', PW + 8, yOfM(-65) + 3);
+    dctx.fillStyle = '#64748b'; dctx.fillText('-90', PW + 8, yOfM(-90) + 3);
   } else if (state.subMode === 'impmacd') {
     const nLen = candles.length;
     const lenMA = 34, lenSig = 9;
@@ -4304,6 +4419,118 @@ function renderAll() {
       dctx.fillText('0', PW + 8, midY + 3);
       dctx.fillText((-scaleTop).toFixed(0), PW + 8, DH - 4);
     }
+  } else if (state.subMode === 'mars60') {
+    const nLen = candles.length;
+    const winN = 10;
+    const atrArr = new Float64Array(nLen);
+    let trRoll = 0;
+    for (let i = 0; i < nLen; i++) {
+      const tr = i === 0 ? (candles[0].high - candles[0].low)
+        : Math.max(
+            candles[i].high - candles[i].low,
+            Math.abs(candles[i].high - candles[i - 1].close),
+            Math.abs(candles[i].low - candles[i - 1].close)
+          );
+      trRoll += tr;
+      if (i >= 14) {
+        const oldTr = i === 14 ? (candles[0].high - candles[0].low)
+          : Math.max(
+              candles[i - 14].high - candles[i - 14].low,
+              Math.abs(candles[i - 14].high - candles[i - 15].close),
+              Math.abs(candles[i - 14].low - candles[i - 15].close)
+            );
+        trRoll -= oldTr;
+      }
+      atrArr[i] = Math.max(1e-4, trRoll / Math.min(i + 1, 14));
+    }
+
+    const rawSc = new Float64Array(nLen);
+    const smSc = new Float64Array(nLen);
+    const histArr = new Float64Array(nLen);
+    const impArr = new Float64Array(nLen);
+    for (let i = 0; i < nLen; i++) {
+      const wLo = Math.max(0, i - winN);
+      const curAtr = atrArr[i];
+      let wSum = 0, wBodyAtr = 0, wStepAtr = 0, wDirSign = 0;
+      for (let k = wLo; k <= i; k++) {
+        const wk = (k - wLo + 1); // Triangular fade-in weights (eliminates c0 anchor cliff)
+        const ck = candles[k];
+        const body = ck.close - ck.open;
+        const effRng = Math.max(0.35 * curAtr, ck.high - ck.low);
+        wBodyAtr += wk * (body / curAtr);
+        const step = k > 0 ? (ck.close - candles[k - 1].close) : body;
+        wStepAtr += wk * (step / curAtr);
+        wDirSign += wk * (body / effRng);
+        wSum += wk;
+      }
+      const avgImpulseAtr = (0.55 * wStepAtr + 0.45 * wBodyAtr) / Math.max(1, wSum);
+      const dirEff = wDirSign / Math.max(1, wSum);
+      const consistency = Math.abs(dirEff);
+      const drive = (0.62 * avgImpulseAtr + 0.38 * dirEff) * (0.75 + 0.45 * consistency);
+      const scaled = (drive / (1.0 + 0.32 * Math.abs(drive))) * 96.0;
+      rawSc[i] = Math.max(-98, Math.min(98, scaled));
+      histArr[i] = Math.max(-98, Math.min(98, dirEff * Math.min(1.25, 0.55 + 0.75 * Math.abs(avgImpulseAtr)) * 90.0));
+      impArr[i] = avgImpulseAtr;
+      // Causal 3-bar WMA [0.18, 0.30, 0.52] (no flat-top median plateaus)
+      if (i >= 2) smSc[i] = 0.18 * rawSc[i - 2] + 0.30 * rawSc[i - 1] + 0.52 * rawSc[i];
+      else if (i === 1) smSc[i] = 0.35 * rawSc[0] + 0.65 * rawSc[1];
+      else smSc[i] = rawSc[0];
+    }
+
+    const midY = DH * 0.5;
+    const yOfM = v => midY - (Math.max(-100, Math.min(100, v)) / 105.0) * (DH * 0.45) * state.subYZoom;
+    // Noise Zone (-30..+30)
+    dctx.fillStyle = 'rgba(100, 116, 139, 0.16)';
+    const yTop30 = yOfM(30), yBot30 = yOfM(-30);
+    dctx.fillRect(0, yTop30, PW, yBot30 - yTop30);
+    // +90 / +65 / 0 / -65 / -90 lines
+    [[90, 'rgba(16,185,129,0.22)', [2,4]], [65, '#10b981', [4,4]], [0, '#475569', []], [-65, '#ef4444', [4,4]], [-90, 'rgba(239,68,68,0.22)', [2,4]]].forEach(([lvl, col, dash]) => {
+      dctx.save(); dctx.strokeStyle = col; dctx.lineWidth = 1; dctx.setLineDash(dash);
+      const yy = yOfM(lvl); dctx.beginPath(); dctx.moveTo(0, yy); dctx.lineTo(PW, yy); dctx.stroke();
+      dctx.restore();
+    });
+    const bw = Math.max(1.5, Math.min(8, colW * 0.6));
+    // Aligned Histogram per candle (brighter on strong >|65| impulse)
+    for (let i = Math.max(0, s); i < e; i++) {
+      const xx = xOf(i), hv = histArr[i], yh = yOfM(hv);
+      const isPunch = Math.abs(smSc[i]) >= 65;
+      dctx.fillStyle = hv >= 0
+        ? (isPunch ? 'rgba(16, 185, 129, 0.52)' : 'rgba(16, 185, 129, 0.30)')
+        : (isPunch ? 'rgba(239, 68, 68, 0.52)' : 'rgba(239, 68, 68, 0.30)');
+      dctx.fillRect(xx - bw * 0.5, Math.min(midY, yh), bw, Math.abs(yh - midY));
+    }
+    // Aligned MARS-60 v2 Core Line per candle
+    dctx.strokeStyle = '#38bdf8'; dctx.lineWidth = 2.1;
+    dctx.beginPath();
+    let started = false;
+    for (let i = Math.max(0, s); i < e; i++) {
+      const xx = xOf(i), yy = yOfM(smSc[i]);
+      if (!started) { dctx.moveTo(xx, yy); started = true; } else dctx.lineTo(xx, yy);
+    }
+    dctx.stroke();
+
+    const refIdx = (state.hoverIdx !== null && state.hoverIdx >= 0 && state.hoverIdx < nLen)
+      ? state.hoverIdx : Math.max(0, nLen - 1);
+    const barSc = nLen > 0 ? smSc[refIdx] : 0;
+    const barImp = nLen > 0 ? impArr[refIdx] : 0;
+    // Live 1s MARS-60 v2 Status Badge (top-left)
+    const m60 = (state.bundle && state.bundle.mars60) ? state.bundle.mars60 : null;
+    const st = (m60 && m60.ok) ? m60.status : (barSc >= 65 ? 'PASS_BUY' : (barSc <= -65 ? 'PASS_SELL' : 'WAIT'));
+    const sc = (m60 && m60.ok) ? Number(m60.score || 0).toFixed(1) : barSc.toFixed(1);
+    const ent = (m60 && m60.ok) ? Number(m60.entropy || 1).toFixed(2) : '—';
+    const spR = (m60 && m60.ok) ? Number(m60.spread_ratio || 1).toFixed(2) : '1.00';
+    const stCol = st === 'PASS_BUY' ? '#10b981' : (st === 'PASS_SELL' ? '#ef4444' : (st === 'REJECT' ? '#f97316' : '#94a3b8'));
+    dctx.fillStyle = stCol; dctx.font = 'bold 12px monospace';
+    dctx.fillText(`MARS-60 v2: Bar ${barSc.toFixed(1)} (${barImp >= 0 ? '+' : ''}${barImp.toFixed(2)}ATR) | 1s:${sc} [${st}] · Ent:${ent} · Sp:${spR}x`, 10, 16);
+    if (subInfoEl) {
+      subInfoEl.textContent = `MARS-60 v2.0 (Zero-Cliff ATR Impulse)  Bar: ${barSc.toFixed(1)} | Imp: ${barImp >= 0 ? '+' : ''}${barImp.toFixed(2)} ATR | 1s Live: ${sc} [${st}]`;
+    }
+    dctx.fillStyle = '#64748b'; dctx.font = '10px monospace';
+    dctx.fillText('+90', PW + 8, yOfM(90) + 3);
+    dctx.fillStyle = '#10b981'; dctx.fillText('+65', PW + 8, yOfM(65) + 3);
+    dctx.fillStyle = '#94a3b8'; dctx.fillText('  0', PW + 8, midY + 3);
+    dctx.fillStyle = '#ef4444'; dctx.fillText('-65', PW + 8, yOfM(-65) + 3);
+    dctx.fillStyle = '#64748b'; dctx.fillText('-90', PW + 8, yOfM(-90) + 3);
   } else if (state.subMode === 'impmacd') {
     const nLen = candles.length;
     const lenMA = 34, lenSig = 9;
@@ -6637,6 +6864,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             bundle["sniper_signal"] = _check_h4_m5_sniper_alert(
                                 SYMBOL, bundle["h4_sig"], bundle.get("candles") or []
                             )
+                        try:
+                            from engines.mars60_oscillator import compute_mars60_live
+                            _c_list = bundle.get("candles") or []
+                            _m5_h = float(_c_list[-2].get("high") or _c_list[-2].get("h")) if len(_c_list) >= 2 and isinstance(_c_list[-2], dict) else None
+                            _m5_l = float(_c_list[-2].get("low") or _c_list[-2].get("l")) if len(_c_list) >= 2 and isinstance(_c_list[-2], dict) else None
+                            bundle["mars60"] = compute_mars60_live(SYMBOL, m5_high=_m5_h, m5_low=_m5_l)
+                        except Exception:
+                            bundle["mars60"] = None
                     _CHART_CACHE[ckey] = (now_ts, bundle)
                 self._send_json({"chart": bundle, "llm_csv": _read_llm_csv()})
             except Exception as e:

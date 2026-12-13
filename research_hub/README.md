@@ -35,3 +35,10 @@ cd F:\XAUUSD_AI_Suite\research_hub
 - **Delta**: ชุด CSV ไม่มี tick → ใช้ close-location proxy (มีสคริปต์ตรวจเทียบ tick-rule จริงใน `hub/dxy.py`)
 - **DXY**: ใช้ `DXYm` จริงจาก MT5 เท่านั้น ถ้าเทอร์มินัลไม่พร้อมจะรายงาน NOT AVAILABLE ไม่เดาข้อมูล
 - ผลวิจัยทั้งหมดเป็น **ข้อเสนอ** — ยังไม่มีการแก้ `app/` ใด ๆ
+
+
+## สคริปต์วิจัยเพิ่มเติม (1-Second Microstructure Closed-System)
+- `xauusd_m5_mss_1s_research.py` — เครื่องยนต์วิจัย M5 MSS + 1s Microstructure (Strictly Causal 100%, Real Friction 150ms + `\$7/lot` + `+0.03R` SL Slippage, SL-First):
+  ```powershell
+  F:\XAUUSD_AI_Suite\venv\Scripts\python.exe F:\XAUUSD_AI_Suite\research_hub\xauusd_m5_mss_1s_research.py --ticks F:\XAUUSD_AI_Suite\research_hub\xauusd_ticks.csv --is-ratio 0.70
+  ```

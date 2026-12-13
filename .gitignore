@@ -35,6 +35,7 @@ research_hub/vendor/
 **/*.csv
 **/*.jsonl
 **/*.parquet
+**/*.pkl
 **/results/*.csv
 **/results/*.parquet
 
