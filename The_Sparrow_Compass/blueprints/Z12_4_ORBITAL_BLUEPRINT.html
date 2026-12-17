@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z12.4 Planetary Orbital Architecture — Blueprint</title>
+  <style>
+    :root {
+      --background: #0d1117;
+      --card: #161b22;
+      --card-border: #30363d;
+      --border: #30363d;
+      --foreground: #e6edf3;
+      --muted-foreground: #8b949e;
+      --primary: #2f81f7;
+      --primary-foreground: #ffffff;
+      --chart-1: #f97316;
+      --chart-2: #22c55e;
+      --chart-3: #a855f7;
+      --chart-4: #38bdf8;
+      --chart-5: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      background: var(--background); color: var(--foreground);
+      font-family: "Segoe UI", Tahoma, sans-serif; font-size: 14px;
+      display: flex; justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 820px; background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 20px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--card-border); margin-bottom: 12px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .reg-btn { cursor: pointer; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--card-border); background: var(--background); color: var(--foreground); transition: all 0.2s; }
+    .reg-btn.active { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+    .badge { font-family: monospace; font-size: 12px; color: var(--muted-foreground); }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    .orbit-spin { transform-origin: 360px 185px; animation: spinSlow 42s linear infinite; }
+    .orbit-rev { transform-origin: 360px 185px; animation: spinRev 28s linear infinite; }
+    .node-g { cursor: pointer; transition: opacity 0.25s ease; }
+    .dimmed { opacity: 0.20; }
+    .info-bar { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--card-border); font-size: 13px; color: var(--muted-foreground); line-height: 1.6; }
+    .info-bar strong { color: var(--foreground); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="btns">
+        <button data-regime="all" class="reg-btn active">ทั้งหมด (8 Cores)</button>
+        <button data-regime="exp" class="reg-btn">Expansion (P-Cores)</button>
+        <button data-regime="cmp" class="reg-btn">Compression (E-Cores)</button>
+        <button data-regime="bear" class="reg-btn">Bear Dist (C8/C5)</button>
+      </div>
+      <span class="badge">Z12.4 · Unlock-Free · Slip Clutch</span>
+    </div>
+
+    <svg viewBox="0 0 720 365" style="width:100%;height:auto;display:block;" role="img" aria-label="Z12.4 Planetary Orbital Architecture">
+      <defs>
+        <radialGradient id="hubGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#f97316" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#f97316" stop-opacity="0.06" />
+        </radialGradient>
+      </defs>
+
+      <circle cx="360" cy="185" r="166" fill="none" stroke="var(--chart-3)" stroke-width="1.5" stroke-dasharray="7 6" stroke-opacity="0.6" class="orbit-spin" />
+      <text x="360" y="14" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-weight="600">
+        วงโคจรนอก: Thread Director (BUY / SELL Side-Loops) &amp; Closed-Loop Shadow Feedback Ring
+      </text>
+
+      <circle cx="360" cy="185" r="126" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-opacity="0.7" />
+      <path d="M 234 185 A 126 126 0 0 1 486 185" fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-opacity="0.5" />
+      <path d="M 486 185 A 126 126 0 0 1 234 185" fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-opacity="0.5" />
+
+      <circle cx="360" cy="185" r="78" fill="none" stroke="var(--chart-4)" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.65" class="orbit-rev" />
+
+      <g stroke="var(--border)" stroke-width="1" stroke-opacity="0.55">
+        <line x1="360" y1="185" x2="256" y2="115" />
+        <line x1="360" y1="185" x2="318" y2="66" />
+        <line x1="360" y1="185" x2="402" y2="66" />
+        <line x1="360" y1="185" x2="464" y2="115" />
+        <line x1="360" y1="185" x2="464" y2="255" />
+        <line x1="360" y1="185" x2="402" y2="304" />
+        <line x1="360" y1="185" x2="318" y2="304" />
+        <line x1="360" y1="185" x2="256" y2="255" />
+      </g>
+
+      <g font-size="12" text-anchor="middle">
+        <rect x="208" y="173" width="76" height="22" rx="11" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1" />
+        <text x="246" y="188" fill="var(--foreground)">36-Bin VP</text>
+        <rect x="436" y="173" width="84" height="22" rx="11" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1" />
+        <text x="478" y="188" fill="var(--foreground)">4-Slot OB</text>
+      </g>
+
+      <circle cx="360" cy="185" r="48" fill="url(#hubGrad)" stroke="var(--chart-1)" stroke-width="2" />
+      <text x="360" y="175" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">REGIME HUB</text>
+      <text x="360" y="191" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">D1/H4 · POC</text>
+      <text x="360" y="206" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-weight="600">ทดเฟือง 3 ชั้น</text>
+
+      <text x="72" y="90" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-weight="700">🔥 4 P-CORES</text>
+      <text x="72" y="106" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Free-Flight 3.0-3.2R</text>
+      <text x="72" y="122" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Arm +1.65R / -0.20R</text>
+
+      <text x="646" y="264" text-anchor="middle" fill="var(--chart-2)" font-size="12" font-weight="700">⚡ 4 E-CORES</text>
+      <text x="646" y="280" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Cashflow 60% @ +1.15R</text>
+      <text x="646" y="296" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">SL -0.15R / Run +2.25R</text>
+
+      <g font-size="12" text-anchor="middle">
+        <rect x="572" y="76" width="136" height="36" rx="8" fill="var(--background)" stroke="var(--chart-3)" stroke-width="1.2" />
+        <text x="640" y="92" fill="var(--foreground)" font-weight="600">BUY / SELL Loops</text>
+        <text x="640" y="106" fill="var(--muted-foreground)">Keep/Drop แยกฝั่ง</text>
+
+        <rect x="12" y="260" width="136" height="36" rx="8" fill="var(--background)" stroke="var(--chart-3)" stroke-width="1.2" />
+        <text x="80" y="276" fill="var(--foreground)" font-weight="600">Shadow Feedback</text>
+        <text x="80" y="290" fill="var(--muted-foreground)">วนกลับแกนกลาง</text>
+      </g>
+
+      <g class="node-g" data-group="exp" data-core="C1" data-info="C1_BOS_FVG_OB (M10 · P-Core): ยกระดับเป็น M10 Displacement Retest จากคิว 4 ช่อง M15/H1 ลดสัญญาณหลอก M5 | Exit: Free-Flight 3.1R">
+        <rect x="166" y="97" width="114" height="34" rx="17" fill="var(--background)" stroke="var(--chart-1)" stroke-width="1.8" />
+        <text x="223" y="112" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C1 BOS/FVG</text>
+        <text x="223" y="125" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M10 · P-Core</text>
+      </g>
+
+      <g class="node-g" data-group="exp" data-core="C2" data-info="C2_VP36_MACRO_VAL (M10 · P-Core): พระเอกเดิม (Pre +17.22U บวกทั้ง BUY/SELL) รีเทสต์ 36-Bin POC/VA ตามเทรนด์ใหญ่ | Exit: Free-Flight 3.2R">
+        <rect x="242" y="42" width="112" height="34" rx="17" fill="var(--background)" stroke="var(--chart-1)" stroke-width="1.8" />
+        <text x="298" y="57" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C2 VP36 POC</text>
+        <text x="298" y="70" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M10 · P-Core</text>
+      </g>
+
+      <g class="node-g" data-group="exp" data-core="C3" data-info="C3_LVN_EXPANSION (M5 · P-Core): เฉพาะภาวะขยายตัว (vol_reg >= 0) ทะลุช่องว่าง LVN Vacuum | Exit: Free-Flight 3.2R">
+        <rect x="366" y="42" width="112" height="34" rx="17" fill="var(--background)" stroke="var(--chart-1)" stroke-width="1.8" />
+        <text x="422" y="57" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C3 LVN Exp</text>
+        <text x="422" y="70" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M5 · P-Core</text>
+      </g>
+
+      <g class="node-g" data-group="bear" data-core="C8" data-info="C8_BEAR_FLIP_DIST (M10/M15 · P-Core ขาลงเฉพาะทาง): จับฟิสิกส์ขาลงทองคำ หลุด VAL/POC แล้วเด้งเทสต์ไม่ผ่าน (Failed Reclaim) แทน C6 SELL เดิม">
+        <rect x="440" y="97" width="116" height="34" rx="17" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="498" y="112" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C8 Bear Flip</text>
+        <text x="498" y="125" text-anchor="middle" fill="var(--chart-5)" font-size="12">M10/15 · ใหม่!</text>
+      </g>
+
+      <g class="node-g" data-group="cmp" data-core="C4" data-info="C4_LOWVOL_GRIND (M5 · E-Core): เฉพาะตลาดบดช้า (vol_reg < 0) แยกขาดจาก C3 | Exit: Cashflow 60% @ +1.15R, Run +2.25R">
+        <rect x="440" y="239" width="116" height="34" rx="17" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.8" />
+        <text x="498" y="254" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C4 Grind</text>
+        <text x="498" y="267" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M5 · E-Core</text>
+      </g>
+
+      <g class="node-g" data-group="cmp bear" data-core="C5" data-info="C5_LIQ_POOL_RAID (M3/M5 · E-Core): BUY Anti-Knife (WR 55.6%) + SELL คัดเฉพาะสระใหญ่ PDH/Asia/H1 พร้อม M5 ปิดกดทับ | Exit: Cashflow">
+        <rect x="366" y="294" width="114" height="34" rx="17" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.8" />
+        <text x="423" y="309" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C5 Liq Raid</text>
+        <text x="423" y="322" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M3/5 · E-Core</text>
+      </g>
+
+      <g class="node-g" data-group="cmp" data-core="C6" data-info="C6_SQUEEZE_TRAP (M3 · E-Core): โฟกัส Shakeout Trap + Kyle Absorption (ตัดจุดรั่ว SELL เดิมไปให้ C8) | Exit: Cashflow 60% @ +1.15R">
+        <rect x="240" y="294" width="114" height="34" rx="17" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.8" />
+        <text x="297" y="309" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C6 Trap</text>
+        <text x="297" y="322" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M3 · E-Core</text>
+      </g>
+
+      <g class="node-g" data-group="cmp" data-core="C7" data-info="C7_VA36_EXHAUST (M15 · E-Core): ดีดกลับจากขอบ 36-Bin VA — ฝั่ง BUY บังคับชนฐาน H1 Demand/PDL กันรับมีด | Exit: Cashflow">
+        <rect x="166" y="239" width="114" height="34" rx="17" fill="var(--background)" stroke="var(--chart-2)" stroke-width="1.8" />
+        <text x="223" y="254" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">C7 VA Snap</text>
+        <text x="223" y="267" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">M15 · E-Core</text>
+      </g>
+    </svg>
+
+    <div id="info-bar" class="info-bar">
+      <strong>คลิกปุ่มสภาวะตลาดด้านบน หรือคลิกที่แต่ละแก่นบนวงโคจร:</strong> แกนกลาง (D1/H4 Hub) ทดแรงบิดลงผ่านวงเฟืองกลาง (36-Bin VP + 4-Slot OB) สู่วงโคจร 8 แก่น (4 P-Cores + 4 E-Cores) และรับผลป้อนกลับผ่านวงแหวน Thread Director รอบนอกแบบ Unlock-Free 100%
+    </div>
+  </div>
+
+  <script>
+    const regimeText = {
+      all: '<strong>โหมดภาพรวม 8 Cores:</strong> 4 P-Cores (ล่าหางยาว 3.0-3.2R) + 4 E-Cores (เก็บกระแสเงินสด 60% @ +1.15R ตัดสตรีคแพ้) คุมน้ำหนักแยกฝั่ง BUY/SELL ด้วย Thread Director รอบวง',
+      exp: '<strong>สภาวะ Expansion (ตลาดวิ่งแรง):</strong> จ่ายโหลดไปซีกบน 4 P-Cores (C1, C2, C3) ใช้สมการ Free-Flight ล่า +3.0R..3.2R + เบาะ -0.20R @ +1.65R',
+      cmp: '<strong>สภาวะ Compression (ตลาดบดช้า/ไซด์เวย์):</strong> จ่ายโหลดไปซีกล่าง 4 E-Cores (C4, C5, C6, C7) ใช้สมการ Cashflow Harvest ปิด 60% @ +1.15R, SL -0.15R, รัน 40% -> +2.25R',
+      bear: '<strong>สภาวะ Bear Distribution (ขาลง/บีบชอร์ต):</strong> โฟกัส C8_BEAR_FLIP_DIST (Failed Reclaim ใต้ VAL/POC) + C5 SELL สระใหญ่ PDH/Asia/H1 คุมด้วย SELL Side-Loop แยกอิสระ'
+    };
+    const btns = document.querySelectorAll('.reg-btn');
+    const nodes = document.querySelectorAll('.node-g');
+    const infoBar = document.getElementById('info-bar');
+    btns.forEach(b => b.addEventListener('click', () => {
+      const reg = b.dataset.regime;
+      btns.forEach(x => x.classList.toggle('active', x === b));
+      nodes.forEach(n => n.classList.toggle('dimmed', reg !== 'all' && !(n.dataset.group || '').split(' ').includes(reg)));
+      infoBar.innerHTML = regimeText[reg] || regimeText.all;
+    }));
+    nodes.forEach(n => n.addEventListener('click', () => {
+      nodes.forEach(x => x.classList.toggle('dimmed', x !== n));
+      infoBar.innerHTML = `<strong>${n.dataset.core}:</strong> ${n.dataset.info}`;
+    }));
+  </script>
+</body>
+</html>

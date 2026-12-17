@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VS_CARBON_Z13 — All-Star Modular Orbital Blueprint</title>
+  <style>
+    :root {
+      --bg: #080c12;
+      --card: #0f1520;
+      --card-border: #243044;
+      --fg: #eaf1fb;
+      --muted: #8b9bb4;
+      --gold: #eab308;
+      --p-core: #f97316;
+      --e-core: #22c55e;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: radial-gradient(circle at 50% 18%, #131d2e 0%, var(--bg) 70%);
+      color: var(--fg);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(180deg, rgba(19,27,41,0.96) 0%, rgba(12,17,27,0.98) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 14px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+      color: var(--fg);
+    }
+    .title-block .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: rgba(8, 12, 18, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi .val { font-size: 15px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Consolas, monospace; }
+    .kpi .subv { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .c-gold { color: var(--gold); }
+    .c-green { color: var(--e-core); }
+    .c-orange { color: var(--p-core); }
+    .c-cyan { color: var(--cyan); }
+    .c-red { color: var(--danger); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reg-btn {
+      cursor: pointer;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--card-border);
+      background: rgba(8,12,18,0.85);
+      color: var(--fg);
+      transition: all 0.2s;
+    }
+    .reg-btn:hover { border-color: var(--cyan); }
+    .reg-btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+    .badge { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
+
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    .orbit-spin { transform-origin: 410px 225px; animation: spinSlow 60s linear infinite; }
+    .orbit-rev  { transform-origin: 410px 225px; animation: spinRev 36s linear infinite; }
+    .node-g { cursor: pointer; transition: opacity 0.25s ease, transform 0.2s ease; }
+    .node-g:hover circle.node-ring { stroke-width: 3; }
+    .dimmed { opacity: 0.18; }
+
+    .info-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: rgba(8, 12, 18, 0.78);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .info-bar strong { color: var(--fg); }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-block">
+        <h1>VS_CARBON_Z13 — All-Star Modular Planetary Blueprint</h1>
+        <div class="sub">Immutable Planetary Bus · 8 Stateless Cartridges (4 P-Cores + 4 E-Cores) · ElasticExitEngine · Unlock-Free 190==190</div>
+      </div>
+      <span class="badge">XAUUSDm · 338,302 M1 · 1.33s</span>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <div class="lbl">Pre-OOS S4 (80%)</div>
+        <div class="val c-green">+20.29U · WR 40.3%</div>
+        <div class="subv">RoMC +0.54 · RealDD 14.5U · h1 +6.6 / h2 +13.7</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Blind OOS S4 (20%)</div>
+        <div class="val c-cyan">+20.51U · WR 56.5%</div>
+        <div class="subv">RoMC +1.42 · RealDD 6.9U · Stress +19.96U</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">E-Branch (Cashflow)</div>
+        <div class="val c-green">Pre 51.4% · OOS 62.1%</div>
+        <div class="subv">Pre +8.98U (DD 5.0U, LS 5) · OOS +9.08U</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Orthogonality</div>
+        <div class="val c-gold">Co-Fire 1.4%</div>
+        <div class="subv">FastSL&le;15m 4.9% · L4 Tensor 5/6 P &amp; E</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="btns">
+        <button data-filter="all" class="reg-btn active">ทั้งหมด (8 ตลับ)</button>
+        <button data-filter="p" class="reg-btn">P-Cores (รันหางยาว)</button>
+        <button data-filter="e" class="reg-btn">E-Cores (กระแสเงินสด)</button>
+        <button data-filter="star" class="reg-btn">ดาวเด่น (Stars)</button>
+        <button data-filter="fix" class="reg-btn">จุดต้องซ่อม (Z13.1)</button>
+      </div>
+      <span class="badge">คลิกที่แต่ละตลับเพื่อดูผลเทสต์จริง</span>
+    </div>
+
+    <svg viewBox="0 0 820 450" style="width:100%;height:auto;display:block;" role="img" aria-label="Z13 All-Star Modular Orbital Blueprint">
+      <defs>
+        <radialGradient id="sunHub" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#eab308" stop-opacity="0.34" />
+          <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.12" />
+          <stop offset="100%" stop-color="#0f1520" stop-opacity="0.02" />
+        </radialGradient>
+        <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1e293b" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#080c12" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Subtle blueprint engraved crosshairs & glow -->
+      <circle cx="410" cy="225" r="214" fill="url(#bgGlow)" />
+      <g stroke="#243044" stroke-width="0.7" stroke-dasharray="3 5" opacity="0.6">
+        <line x1="175" y1="225" x2="645" y2="225" />
+        <line x1="410" y1="16" x2="410" y2="434" />
+      </g>
+
+      <!-- Outer Ring: Thread Director + Planetary Ridge Tensor (r=196) -->
+      <circle cx="410" cy="225" r="196" fill="none" stroke="#a855f7" stroke-width="1.4" stroke-dasharray="10 6 2 6" stroke-opacity="0.7" class="orbit-spin" />
+      <circle cx="410" cy="225" r="204" fill="none" stroke="#334155" stroke-width="0.7" stroke-dasharray="2 8" opacity="0.75" />
+      <text x="410" y="18" text-anchor="middle" fill="#c084fc" font-size="11.5" font-weight="600">
+        วงโคจรนอก (L3/L4): Thread Director [SELL KEEP] &amp; Planetary Ridge Tensor [P 5/6 · E 5/6 KEEP] &rarr; Copilot Ticket
+      </text>
+
+      <!-- Middle Ring: Cartridge Orbital Track (r=144) -->
+      <circle cx="410" cy="225" r="144" fill="none" stroke="#334155" stroke-width="1.2" stroke-opacity="0.7" />
+      <!-- Upper Arc: P-Cores -->
+      <path d="M 266 225 A 144 144 0 0 1 554 225" fill="none" stroke="#f97316" stroke-width="2.6" stroke-opacity="0.55" />
+      <!-- Lower Arc: E-Cores -->
+      <path d="M 554 225 A 144 144 0 0 1 266 225" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-opacity="0.55" />
+
+      <text x="165" y="138" text-anchor="end" fill="#fb923c" font-size="11" font-weight="700">P-CORES (4 ตลับ)</text>
+      <text x="165" y="153" text-anchor="end" fill="#8b9bb4" font-size="10">FreeRatchet · รันหางยาว</text>
+
+      <text x="655" y="308" text-anchor="start" fill="#4ade80" font-size="11" font-weight="700">E-CORES (4 ตลับ)</text>
+      <text x="655" y="323" text-anchor="start" fill="#8b9bb4" font-size="10">ElasticCash · กระแสเงินสด</text>
+
+      <!-- Inner Gear Ring: ElasticExitEngine + Continuous Regime Gear (r=86) -->
+      <circle cx="410" cy="225" r="86" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.75" class="orbit-rev" />
+      <text x="410" y="152" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="600">
+        เกียร์ทดรอบ: ElasticExitEngine (g_exp ต่อเนื่อง)
+      </text>
+
+      <!-- Radial Spokes from Hub to 8 Cartridges -->
+      <g stroke="#334155" stroke-width="1" stroke-opacity="0.55">
+        <!-- P-Cores (angles: 205, 245, 295, 335 deg) -->
+        <line x1="410" y1="225" x2="279" y2="164" />
+        <line x1="410" y1="225" x2="349" y2="94" />
+        <line x1="410" y1="225" x2="471" y2="94" />
+        <line x1="410" y1="225" x2="541" y2="164" />
+        <!-- E-Cores (angles: 155, 115, 65, 25 deg) -->
+        <line x1="410" y1="225" x2="279" y2="286" />
+        <line x1="410" y1="225" x2="349" y2="356" />
+        <line x1="410" y1="225" x2="471" y2="356" />
+        <line x1="410" y1="225" x2="541" y2="286" />
+      </g>
+
+      <!-- Center Core: Immutable Planetary Feature Bus -->
+      <g class="node-g" data-id="HUB" data-group="all p e star fix">
+        <circle cx="410" cy="225" r="56" fill="url(#sunHub)" stroke="#eab308" stroke-width="2.2" />
+        <circle cx="410" cy="225" r="49" fill="none" stroke="#eab308" stroke-width="0.8" stroke-dasharray="2 3" opacity="0.75" />
+        <text x="410" y="213" text-anchor="middle" fill="#fef08a" font-size="11.5" font-weight="700">PLANETARY BUS</text>
+        <text x="410" y="228" text-anchor="middle" fill="#e2e8f0" font-size="9.5">Zero-EMA · 36-Bin VP</text>
+        <text x="410" y="241" text-anchor="middle" fill="#94a3b8" font-size="9">[2,2] Fractal · $25 · om14</text>
+      </g>
+
+      <!-- ================= P-CORES (TOP ARC) ================= -->
+      <!-- P1: C2_VP36_MACRO_VAL -->
+      <g class="node-g" data-id="C2" data-group="all p fix" transform="translate(279,164)">
+        <circle class="node-ring" r="29" fill="#0f1520" stroke="#f97316" stroke-width="2" />
+        <text y="-6" text-anchor="middle" fill="#fed7aa" font-size="11" font-weight="700">C2</text>
+        <text y="6" text-anchor="middle" fill="#94a3b8" font-size="8.5">VP36 M10</text>
+        <text y="18" text-anchor="middle" fill="#fb923c" font-size="8.5">+1.07 / +0.70U</text>
+      </g>
+
+      <!-- P2: C3_LVN_EXPANSION (STAR) -->
+      <g class="node-g" data-id="C3" data-group="all p star" transform="translate(349,94)">
+        <circle class="node-ring" r="31" fill="#0f1520" stroke="#eab308" stroke-width="2.4" />
+        <text y="-7" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="700">C3 ★</text>
+        <text y="5" text-anchor="middle" fill="#cbd5e1" font-size="8.5">LVN M5</text>
+        <text y="17" text-anchor="middle" fill="#4ade80" font-size="8.5">+6.67 / +3.13U</text>
+      </g>
+
+      <!-- P3: C8_POLARITY_FLIP (STAR) -->
+      <g class="node-g" data-id="C8" data-group="all p star" transform="translate(471,94)">
+        <circle class="node-ring" r="30" fill="#0f1520" stroke="#f97316" stroke-width="2.2" />
+        <text y="-7" text-anchor="middle" fill="#fed7aa" font-size="11" font-weight="700">C8 ★</text>
+        <text y="5" text-anchor="middle" fill="#cbd5e1" font-size="8.5">Polarity M15</text>
+        <text y="17" text-anchor="middle" fill="#38bdf8" font-size="8.5">OOS +6.90U</text>
+      </g>
+
+      <!-- P4: A1_H1_FRACTAL_ORIGIN (NEW - NEEDS TUNING) -->
+      <g class="node-g" data-id="A1" data-group="all p fix" transform="translate(541,164)">
+        <circle class="node-ring" r="29" fill="#0f1520" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 3" />
+        <text y="-6" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">A1 [NEW]</text>
+        <text y="6" text-anchor="middle" fill="#94a3b8" font-size="8.5">H1 Orig M10</text>
+        <text y="18" text-anchor="middle" fill="#fb7185" font-size="8.5">-0.71 / +0.23U</text>
+      </g>
+
+      <!-- ================= E-CORES (BOTTOM ARC) ================= -->
+      <!-- E1: C4_LOWVOL_GRIND (STAR) -->
+      <g class="node-g" data-id="C4" data-group="all e star" transform="translate(279,286)">
+        <circle class="node-ring" r="31" fill="#0f1520" stroke="#22c55e" stroke-width="2.4" />
+        <text y="-7" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">C4 ★</text>
+        <text y="5" text-anchor="middle" fill="#cbd5e1" font-size="8.5">LowVol M5</text>
+        <text y="17" text-anchor="middle" fill="#4ade80" font-size="8.5">WR 54% / 64%</text>
+      </g>
+
+      <!-- E2: C5_LIQ_POOL_RAID (STAR) -->
+      <g class="node-g" data-id="C5" data-group="all e star" transform="translate(349,356)">
+        <circle class="node-ring" r="30" fill="#0f1520" stroke="#22c55e" stroke-width="2.2" />
+        <text y="-7" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">C5 ★</text>
+        <text y="5" text-anchor="middle" fill="#cbd5e1" font-size="8.5">LiqPool M3</text>
+        <text y="17" text-anchor="middle" fill="#4ade80" font-size="8.5">OOS 67% +4.7U</text>
+      </g>
+
+      <!-- E3: A2_GRID25_H4_SHELF (NEW ALL-STAR!) -->
+      <g class="node-g" data-id="A2" data-group="all e star" transform="translate(471,356)">
+        <circle class="node-ring" r="31" fill="#0f1520" stroke="#eab308" stroke-width="2.4" />
+        <text y="-7" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="700">A2 ★NEW</text>
+        <text y="5" text-anchor="middle" fill="#cbd5e1" font-size="8.5">$25+H4 M5</text>
+        <text y="17" text-anchor="middle" fill="#4ade80" font-size="8.5">WR 50% / 50%</text>
+      </g>
+
+      <!-- E4: A3_DECAY_WALL_REV (DEAD CARTRIDGE) -->
+      <g class="node-g" data-id="A3" data-group="all e fix" transform="translate(541,286)">
+        <circle class="node-ring" r="29" fill="#1a0d14" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="4 3" />
+        <text y="-6" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">A3 [0]</text>
+        <text y="6" text-anchor="middle" fill="#94a3b8" font-size="8.5">WallRev M15</text>
+        <text y="18" text-anchor="middle" fill="#f43f5e" font-size="8.5">0 / 0 (ตึงเกิน)</text>
+      </g>
+
+      <!-- Footer Stamp -->
+      <text x="410" y="438" text-anchor="middle" fill="#64748b" font-size="10.5" font-family="ui-monospace, Consolas, monospace">
+        INTEGRITY: [PASS] S4 N (190) == sum Solo N (190) · Zero-EMA · Strictly Causal · Worst-Case M1 SL before TP
+      </text>
+    </svg>
+
+    <div class="info-bar" id="infoBar">
+      <strong>แกนกลาง (Planetary Feature Bus):</strong> คำนวณฟีเจอร์สถาบันครั้งเดียวเป็น Read-Only NumPy Views ครบทุกสเกล (M3–D1) ส่งให้ 8 ตลับอิสระทำงานแบบไร้สถานะข้ามกัน — คลิกที่วงกลมแต่ละตลับเพื่อดูผลเทสต์ Pre-OOS / Blind OOS และแนวทางอัปเกรด Z13.1
+    </div>
+
+    <div class="legend">
+      <span><i class="dot" style="background:#eab308"></i>แกนกลาง / ดาวเด่น All-Star</span>
+      <span><i class="dot" style="background:#f97316"></i>P-Core (FreeRatchet รันหางยาว)</span>
+      <span><i class="dot" style="background:#22c55e"></i>E-Core (ElasticCash เก็บกระแสเงินสด)</span>
+      <span><i class="dot" style="background:#f43f5e"></i>จุดต้องจูนใน Z13.1 (เส้นประ)</span>
+    </div>
+  </div>
+
+  <script>
+    const INFO = {
+      HUB: "<strong>Immutable Planetary Feature Bus (แกนกลาง):</strong> แชร์ฟีเจอร์สถาบัน Read-Only ให้ทุกตลับโดยไม่เกิด Side-Effect ประกอบด้วย Zero-EMA rATR, 36-Bin VP (16h/40h/H4), 4-Slot [2,2] Fractal & Breaker, กริด $10/$25 และดัชนีแรงเสื่อมสลาย om14/c3r — ทำ Same-Bar Co-Fire ต่ำเพียง 1.4%",
+      C2: "<strong>[P] C2_VP36_MACRO_VAL (M10):</strong> Pre N=14 | WR 28.6% | +1.07U (DD 6.2, LS 7) · OOS N=3 | WR 33.3% | +0.70U — <em>ข้อสังเกต Z13.1:</em> ด่าน om_decay ตึงเกินไปจนจำนวนไม้หดจาก Z12.4 เกินครึ่ง ควรคลายเกณฑ์ om_decay เพื่อคืนรอบทำกำไร",
+      C3: "<strong>[P] C3_LVN_EXPANSION (M5) ★ ดาวเด่นฝั่ง P:</strong> Pre N=16 | WR 37.5% | +6.67U | RoMC +0.83 (DD 4.0, LS 4, บวกทั้ง h1/h2) · OOS N=1 | WR 100% | +3.13U — คมมาก แต่ OOS ออกแค่ 1 ไม้ ควรคลายเกณฑ์ความแน่นเล็กน้อย",
+      C8: "<strong>[P] C8_POLARITY_FLIP (M15) ★ แชมป์ OOS ฝั่ง P:</strong> Pre N=21 | WR 28.6% | -1.00U (h2 +0.3U) · OOS N=3 | WR 100% | +6.90U | RoMC +27.60 — ตลับกลับขั้ว Breaker (รับกลายเป็นต้าน) กินคำใหญ่บนเทรนด์จริง",
+      A1: "<strong>[P] A1_H1_FRACTAL_ORIGIN (M10) [NEW — ต้องจูน]:</strong> Pre N=23 | WR 26.1% | -0.71U (LS 8) · OOS N=10 | WR 30.0% | +0.23U (LS 7) — ยังหลวมเกินไปและเป็นตัวดัน P-Branch MaxLS ขึ้นไปถึง 17",
+      C4: "<strong>[E] C4_LOWVOL_GRIND (M5) ★ เสาหลักกระแสเงินสด:</strong> Pre N=35 | WR 54.3% | +4.20U (DD 4.0, LS 3, บวกทั้ง h1/h2) · OOS N=14 | WR 64.3% | +3.56U — เสถียรสุดในพอร์ต คุมสตรีคแพ้ไม่เกิน 3 ไม้ทั้ง Pre และ OOS",
+      C5: "<strong>[E] C5_LIQ_POOL_RAID (M3) ★ ดาวเด่นกวาดสระ:</strong> Pre N=19 | WR 47.4% | +0.98U (DD 3.3, LS 3) · OOS N=9 | WR 66.7% | +4.71U | RoMC +2.36 — กวาดสภาพคล่อง PDH/PDL/Asia คมจัดและสตรีคแพ้สั้นมาก",
+      A2: "<strong>[E] A2_GRID25_H4_SHELF (M5) ★ ตลับใหม่สอบผ่านนัดแรก:</strong> Pre N=16 | WR 50.0% | +1.68U (DD 3.0, LS 3) · OOS N=6 | WR 50.0% | +0.63U — ผสานกริดจิตวิทยา $25/$10 กับชั้น H4 Volume Profile ได้ลงตัว",
+      A3: "<strong>[E] A3_DECAY_WALL_REV (M15) [ตลับเปล่า — ต้องปลุก]:</strong> Pre N=0 | OOS N=0 — เงื่อนไขซ้อนกันแน่นเกินไป (z_h1 + major_floor + om_decay<=0.96 + prev_H + med15_3 + cloc) จนไม่ยิงเลยสักไม้ ต้องคลายใน Z13.1"
+    };
+
+    const nodes = document.querySelectorAll(".node-g");
+    const btns = document.querySelectorAll(".reg-btn");
+    const infoBar = document.getElementById("infoBar");
+
+    btns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        btns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const f = btn.dataset.filter;
+        nodes.forEach(n => {
+          const g = (n.dataset.group || "").split(" ");
+          n.classList.toggle("dimmed", f !== "all" && !g.includes(f));
+        });
+      });
+    });
+
+    nodes.forEach(n => {
+      n.addEventListener("click", () => {
+        const id = n.dataset.id;
+        if (INFO[id]) infoBar.innerHTML = INFO[id];
+      });
+    });
+  </script>
+</body>
+</html>
